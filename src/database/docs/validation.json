@@ -1,0 +1,47 @@
+{
+  "01_schema": {
+    "exit_code": 0,
+    "sha256": "b9251f4e322112f56eb91a46d6be83cc80300093f3dce4068afcc419b6679b54"
+  },
+  "02_seed": {
+    "exit_code": 0,
+    "sha256": "9884f62e2cc8cb5e305ef6fe9415685e41a3cfaf7d548ed47b4af20caf6e11f2"
+  },
+  "03_integrity": {
+    "exit_code": 0,
+    "sha256": "98698131211ce6e4d7b95dbad89625cfbfc5f73d3ccdcf215f9dee1153a25bef"
+  },
+  "integrity_passes": [
+    "PASS: FK: отсутствующее блюдо [23503, fk_items_dish]",
+    "PASS: CHECK: недопустимый статус [23514, ck_orders_status]",
+    "PASS: NOT NULL: имя клиента [23502, ]",
+    "PASS: UNIQUE: email клиента [23505, uq_clients_email]",
+    "PASS: 1:1: повторный профиль [23505, user_profiles_pkey]",
+    "PASS: N:M: повторная позиция [23505, pk_order_items]",
+    "PASS: CHECK: количество больше нуля [23514, ck_items_quantity]",
+    "PASS: CHECK: положительная цена [23514, ck_dishes_price]",
+    "PASS: CHECK: время обновления [23514, ck_orders_dates]",
+    "PASS: RESTRICT: блюдо с заказами [23503, fk_items_dish]",
+    "PASS: RESTRICT: категория с блюдами [23503, fk_dishes_category]",
+    "PASS: RESTRICT: клиент с заказами [23503, fk_orders_client]",
+    "PASS: CASCADE -- позиции удалены вместе с заказом",
+    "PASS: CASCADE -- профиль удалён вместе с сотрудником",
+    "PASS: SET NULL -- заказы сотрудника сохранены",
+    "PASS: историческая цена позиции не зависит от цены меню"
+  ],
+  "04_crud": {
+    "exit_code": 0,
+    "sha256": "80e84b51478df9f0743c5836f332ca23da2983356b3b8d4e6b84142e746e58cf"
+  },
+  "crud_rollback": "5|6|400.00",
+  "05_test_data": {
+    "exit_code": 0,
+    "sha256": "9a057b73ac734d4ed9e04361e9f8f7f1f9d47766a80534eadbd0fcfbc2e557e9"
+  },
+  "06_optimization": {
+    "exit_code": 0,
+    "sha256": "e056072b3fd9d26ba5eb0f2e144359c2058e3b6bb03e3bc7915eeb367516df53"
+  },
+  "postgres_version": "17.12 (Debian 17.12-0+deb13u1)",
+  "counts": "100005|300006|5005|28"
+}
