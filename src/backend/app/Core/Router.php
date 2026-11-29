@@ -22,6 +22,11 @@ final class Router
     {
         $this->add('PUT', $path, $handler);
     }
+    
+    public function patch(string $path, array $handler): void
+    {
+        $this->add('PATCH', $path, $handler);
+    }
 
     public function delete(string $path, array $handler): void
     {

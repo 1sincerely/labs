@@ -63,7 +63,7 @@ final class OrderController
         }
 
         if ($errors) {
-            json(['errors' => $errors], 422);
+            validationError($errors);
         }
 
         $order = $this->orders->add([
@@ -74,6 +74,7 @@ final class OrderController
             'created_at'  => date('Y-m-d H:i'),
         ]);
 
+        header('Location: /api/orders/' . $order['id']);
         json($this->format($order), 201);
     }
 
@@ -89,7 +90,7 @@ final class OrderController
         if (isset($data['status'])) {
             $allowed = ['new', 'cooking', 'ready', 'paid', 'cancelled'];
             if (!in_array($data['status'], $allowed, true)) {
-                json(['errors' => ['status' => 'Недопустимый статус']], 422);
+                validationError(['status' => 'Недопустимый статус']);
             }
             $order['status'] = $data['status'];
         }

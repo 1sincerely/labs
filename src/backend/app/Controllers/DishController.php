@@ -63,7 +63,7 @@ final class DishController
         }
 
         if ($errors) {
-            json(['errors' => $errors], 422);
+            validationError($errors);
         }
 
         $dish = $this->dishes->add([
@@ -72,6 +72,7 @@ final class DishController
             'price'       => $price,
         ]);
 
+        header('Location: /api/dishes/' . $dish['id']);
         json($this->format($dish), 201);
     }
 
@@ -87,7 +88,7 @@ final class DishController
         if (isset($data['name'])) {
             $name = trim($data['name']);
             if (mb_strlen($name) < 2) {
-                json(['errors' => ['name' => 'Название — не короче 2 символов']], 422);
+               validationError(['name' => 'Название — не короче 2 символов']);
             }
             $dish['name'] = $name;
         }
@@ -99,7 +100,7 @@ final class DishController
         if (isset($data['price'])) {
             $price = (int) $data['price'];
             if ($price <= 0) {
-                json(['errors' => ['price' => 'Цена должна быть больше нуля']], 422);
+                validationError(['price' => 'Цена должна быть больше нуля']);
             }
             $dish['price'] = $price;
         }

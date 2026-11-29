@@ -29,11 +29,41 @@ function json(mixed $data, int $status = 200): never
 function body(): array
 {
     $raw = file_get_contents('php://input');
-    if ($raw === '' || $raw === false) {
-        return [];
+
+    if ($raw === false) {
+        json(['error' => 'Не удалось прочитать тело запроса'], 500);
     }
-    $data = json_decode($raw, true);
-    return is_array($data) ? $data : [];
+
+    try {
+        $data = json_decode(
+            $raw,
+            associative: false,
+            flags: JSON_THROW_ON_ERROR
+        );
+    } catch (\JsonException) {
+        json([
+            'error' => 'Тело запроса не является корректным JSON',
+        ], 400);
+    }
+
+    if (!$data instanceof \stdClass) {
+        json([
+            'error' => 'Ошибка валидации',
+            'errors' => [
+                'body' => 'Тело запроса должно быть JSON-объектом',
+            ],
+        ], 422);
+    }
+
+    return (array) $data;
+}
+
+function validationError(array $errors): never
+{
+    json([
+        'error' => 'Ошибка валидации',
+        'errors' => $errors,
+    ], 422);
 }
 
 // Перенаправляет браузер на другой адрес и завершает работу скрипта.
