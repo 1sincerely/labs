@@ -441,7 +441,6 @@ curl -i -X DELETE http://localhost:8000/api/orders/6
 Реализованы связи 1:N, N:M и 1:1, ограничения целостности, CRUD-запросы и представление расчёта сумм заказов.
 
 - [Отчёт](src/database/README.md)
-- [Порядок запуска](src/database/START_HERE.md)
 - [ER-диаграмма](src/database/diagrams/images/er.png)
 - [SQL-скрипты](src/database/sql)
 
