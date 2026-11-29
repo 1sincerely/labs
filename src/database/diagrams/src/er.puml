@@ -1,0 +1,77 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName DejaVu Sans
+skinparam classBackgroundColor #F6F8FC
+skinparam classBorderColor #475569
+skinparam ArrowColor #64748B
+
+entity "clients" as clients {
+  * id : INTEGER <<PK>>
+  --
+  * name : VARCHAR(150)
+  phone : VARCHAR(30)
+  email : VARCHAR(255) <<UNIQUE>>
+  * created_at : TIMESTAMPTZ
+}
+entity "users" as users {
+  * id : INTEGER <<PK>>
+  --
+  * login : VARCHAR(50) <<UNIQUE>>
+  * name : VARCHAR(150)
+  * role : VARCHAR(20)
+  * active : BOOLEAN
+  * created_at : TIMESTAMPTZ
+}
+entity "user_profiles" as profiles {
+  * user_id : INTEGER <<PK, FK>>
+  --
+  * position : VARCHAR(100)
+  phone : VARCHAR(30)
+}
+entity "categories" as categories {
+  * id : INTEGER <<PK>>
+  --
+  * name : VARCHAR(100) <<UNIQUE>>
+}
+entity "dishes" as dishes {
+  * id : INTEGER <<PK>>
+  --
+  * category_id : INTEGER <<FK>>
+  * name : VARCHAR(150)
+  * description : TEXT
+  * price : NUMERIC(12,2)
+  * available : BOOLEAN
+}
+entity "orders" as orders {
+  * id : INTEGER <<PK>>
+  --
+  client_id : INTEGER <<FK>>
+  waiter_id : INTEGER <<FK>>
+  * status : VARCHAR(20)
+  * comment : TEXT
+  * created_at : TIMESTAMPTZ
+  * updated_at : TIMESTAMPTZ
+}
+entity "order_items" as items {
+  * order_id : INTEGER <<PK, FK>>
+  * dish_id : INTEGER <<PK, FK>>
+  --
+  * quantity : INTEGER
+  * unit_price : NUMERIC(12,2)
+  * notes : TEXT
+}
+clients |o--o{ orders : RESTRICT
+users |o--o{ orders : SET NULL
+users ||--o| profiles : CASCADE
+categories ||--o{ dishes : RESTRICT
+orders ||--o{ items : CASCADE
+dishes ||--o{ items : RESTRICT
+note bottom of items
+  Заказы и блюда: N:M через order_items.
+  unit_price — цена на момент заказа.
+  Звёздочка у поля означает NOT NULL.
+end note
+@enduml

@@ -1,0 +1,15 @@
+Limit  (cost=0.71..5509.11 rows=100 width=19) (actual time=0.010..7.828 rows=100 loops=1)
+  Buffers: shared hit=1481
+  ->  Nested Loop  (cost=0.71..8263.30 rows=150 width=19) (actual time=0.009..7.818 rows=100 loops=1)
+        Buffers: shared hit=1481
+        ->  Index Scan using pk_order_items on order_items i  (cost=0.42..7192.80 rows=150 width=13) (actual time=0.005..7.549 rows=100 loops=1)
+              Index Cond: (dish_id = 6)
+              Buffers: shared hit=1181
+        ->  Index Scan using orders_pkey on orders o  (cost=0.29..7.14 rows=1 width=10) (actual time=0.002..0.002 rows=1 loops=100)
+              Index Cond: (id = i.order_id)
+              Buffers: shared hit=300
+Planning:
+  Buffers: shared hit=45
+Planning Time: 0.255 ms
+Execution Time: 7.844 ms
+CREATE INDEX

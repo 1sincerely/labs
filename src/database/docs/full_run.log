@@ -1,0 +1,446 @@
+Pager usage is off.
+BEGIN
+CREATE SCHEMA
+SET
+DROP VIEW
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE VIEW
+COMMIT
+BEGIN
+SET
+INSERT 0 5
+INSERT 0 5
+INSERT 0 3
+INSERT 0 4
+INSERT 0 6
+INSERT 0 5
+INSERT 0 6
+ setval 
+--------
+      5
+(1 row)
+
+ setval 
+--------
+      5
+(1 row)
+
+ setval 
+--------
+      4
+(1 row)
+
+ setval 
+--------
+      6
+(1 row)
+
+ setval 
+--------
+      6
+(1 row)
+
+COMMIT
+ order_id | client_id | waiter_id | status  |       created_at       |  total  
+----------+-----------+-----------+---------+------------------------+---------
+        2 |         2 |         2 | cooking | 2026-09-08 12:25:00+03 |  890.00
+        3 |         3 |         4 | ready   | 2026-09-08 12:20:00+03 |  420.00
+        4 |         4 |         2 | paid    | 2026-09-08 12:10:00+03 | 1780.00
+        5 |         5 |           | cooking | 2026-09-08 11:55:00+03 |  350.00
+        6 |           |         4 | new     | 2026-09-08 12:40:00+03 |  730.00
+(5 rows)
+
+BEGIN
+SET
+CREATE FUNCTION
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+ expect_error 
+--------------
+ 
+(1 row)
+
+DO
+DO
+DO
+ROLLBACK
+ orders_after_rollback 
+-----------------------
+                     5
+(1 row)
+
+BEGIN
+SET
+CREATE TABLE
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+ operation | order_id | client_id | waiter_id | status |          created_at          | total  
+-----------+----------+-----------+-----------+--------+------------------------------+--------
+ CREATE    |        8 |         1 |         2 | new    | 2026-11-29 23:03:18.10052+03 | 980.00
+(1 row)
+
+ id | status  |       created_at       
+----+---------+------------------------
+  2 | cooking | 2026-09-08 12:25:00+03
+  5 | cooking | 2026-09-08 11:55:00+03
+(2 rows)
+
+ order_id | client_name |   waiter_name   | status | total  
+----------+-------------+-----------------+--------+--------
+        6 |             | Ольга Кузнецова | new    | 730.00
+(1 row)
+
+ order_id |  name   | quantity | unit_price | line_total 
+----------+---------+----------+------------+------------
+        6 | Лимонад |        1 |     180.00 |     180.00
+        6 | Пицца   |        1 |     550.00 |     550.00
+(2 rows)
+
+ id | status  | quantity | unit_price 
+----+---------+----------+------------
+  2 | cooking |        1 |     890.00
+  4 | paid    |        2 |     890.00
+(2 rows)
+
+ status  | order_count | total_amount 
+---------+-------------+--------------
+ cooking |           2 |      1240.00
+ new     |           2 |      1710.00
+ paid    |           1 |      1780.00
+ ready   |           1 |       420.00
+(4 rows)
+
+ id | status |          updated_at          
+----+--------+------------------------------
+  8 | ready  | 2026-11-29 23:03:18.10052+03
+(1 row)
+
+UPDATE 1
+ id |  name   | price  
+----+---------+--------
+  2 | Солянка | 450.00
+(1 row)
+
+UPDATE 1
+ id 
+----
+  8
+(1 row)
+
+DELETE 1
+ remaining_demo_items 
+----------------------
+                    0
+(1 row)
+
+ROLLBACK
+BEGIN
+SET
+INSERT 0 5000
+INSERT 0 23
+INSERT 0 100000
+INSERT 0 300000
+ setval 
+--------
+   5999
+(1 row)
+
+ setval 
+--------
+   1022
+(1 row)
+
+ setval 
+--------
+ 200000
+(1 row)
+
+COMMIT
+ANALYZE
+ANALYZE
+ANALYZE
+ANALYZE
+   entity    | count  
+-------------+--------
+ orders      | 100005
+ order_items | 300006
+(2 rows)
+
+SET
+DROP INDEX
+DROP INDEX
+DROP INDEX
+ANALYZE
+ANALYZE
+ plan_marker 
+-------------
+ Q1_BEFORE
+(1 row)
+
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2084.49..2084.54 rows=20 width=18) (actual time=5.131..5.135 rows=20 loops=1)
+   Buffers: shared hit=834
+   ->  Sort  (cost=2084.49..2084.54 rows=20 width=18) (actual time=5.130..5.131 rows=20 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=834
+         ->  Seq Scan on orders  (cost=0.00..2084.06 rows=20 width=18) (actual time=0.009..5.117 rows=20 loops=1)
+               Filter: (client_id = 1042)
+               Rows Removed by Filter: 99985
+               Buffers: shared hit=834
+ Planning:
+   Buffers: shared hit=20
+ Planning Time: 0.110 ms
+ Execution Time: 5.146 ms
+(14 rows)
+
+CREATE INDEX
+ plan_marker 
+-------------
+ Q1_AFTER
+(1 row)
+
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=75.96..76.01 rows=20 width=18) (actual time=0.055..0.058 rows=20 loops=1)
+   Buffers: shared hit=20 read=3
+   ->  Sort  (cost=75.96..76.01 rows=20 width=18) (actual time=0.054..0.055 rows=20 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=20 read=3
+         ->  Bitmap Heap Scan on orders  (cost=4.57..75.53 rows=20 width=18) (actual time=0.028..0.047 rows=20 loops=1)
+               Recheck Cond: (client_id = 1042)
+               Heap Blocks: exact=20
+               Buffers: shared hit=20 read=3
+               ->  Bitmap Index Scan on idx_orders_client_created  (cost=0.00..4.57 rows=20 width=0) (actual time=0.020..0.020 rows=20 loops=1)
+                     Index Cond: (client_id = 1042)
+                     Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=21 read=1
+ Planning Time: 0.135 ms
+ Execution Time: 0.091 ms
+(17 rows)
+
+ plan_marker 
+-------------
+ Q2_BEFORE
+(1 row)
+
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2363.64..2363.77 rows=50 width=12) (actual time=7.687..7.693 rows=50 loops=1)
+   Buffers: shared hit=834
+   ->  Sort  (cost=2363.64..2365.87 rows=890 width=12) (actual time=7.686..7.689 rows=50 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Sort Method: top-N heapsort  Memory: 28kB
+         Buffers: shared hit=834
+         ->  Seq Scan on orders  (cost=0.00..2334.07 rows=890 width=12) (actual time=0.009..7.457 rows=869 loops=1)
+               Filter: ((waiter_id = 1007) AND ((status)::text = 'cooking'::text))
+               Rows Removed by Filter: 99136
+               Buffers: shared hit=834
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.046 ms
+ Execution Time: 7.704 ms
+(14 rows)
+
+CREATE INDEX
+ plan_marker 
+-------------
+ Q2_AFTER
+(1 row)
+
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..133.14 rows=50 width=12) (actual time=0.028..0.069 rows=50 loops=1)
+   Buffers: shared hit=48 read=4
+   ->  Index Only Scan using idx_orders_waiter_status_created on orders  (cost=0.42..2362.95 rows=890 width=12) (actual time=0.026..0.064 rows=50 loops=1)
+         Index Cond: ((waiter_id = 1007) AND (status = 'cooking'::text))
+         Heap Fetches: 50
+         Buffers: shared hit=48 read=4
+ Planning:
+   Buffers: shared hit=24 read=1
+ Planning Time: 0.178 ms
+ Execution Time: 0.081 ms
+(10 rows)
+
+ plan_marker 
+-------------
+ Q3_BEFORE
+(1 row)
+
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5673.70..5682.44 rows=76 width=19) (actual time=11.787..15.624 rows=100 loops=1)
+   Buffers: shared hit=2221
+   ->  Gather Merge  (cost=5673.70..5682.44 rows=76 width=19) (actual time=11.786..15.615 rows=100 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2221
+         ->  Sort  (cost=4673.69..4673.88 rows=76 width=19) (actual time=7.176..7.179 rows=50 loops=2)
+               Sort Key: o.id
+               Sort Method: quicksort  Memory: 32kB
+               Buffers: shared hit=2221
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Nested Loop  (cost=0.29..4671.32 rows=76 width=19) (actual time=1.335..7.123 rows=50 loops=2)
+                     Buffers: shared hit=2214
+                     ->  Parallel Seq Scan on order_items i  (cost=0.00..4116.93 rows=76 width=13) (actual time=1.331..6.948 rows=50 loops=2)
+                           Filter: (dish_id = 6)
+                           Rows Removed by Filter: 149952
+                           Buffers: shared hit=1911
+                     ->  Index Scan using orders_pkey on orders o  (cost=0.29..7.29 rows=1 width=10) (actual time=0.002..0.002 rows=1 loops=101)
+                           Index Cond: (id = i.order_id)
+                           Buffers: shared hit=303
+ Planning:
+   Buffers: shared hit=41
+ Planning Time: 0.316 ms
+ Execution Time: 15.647 ms
+(24 rows)
+
+CREATE INDEX
+ plan_marker 
+-------------
+ Q3_AFTER
+(1 row)
+
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1366.86..1367.11 rows=100 width=19) (actual time=0.566..0.577 rows=100 loops=1)
+   Buffers: shared hit=404 read=3
+   ->  Sort  (cost=1366.86..1367.18 rows=130 width=19) (actual time=0.565..0.569 rows=100 loops=1)
+         Sort Key: o.id
+         Sort Method: quicksort  Memory: 32kB
+         Buffers: shared hit=404 read=3
+         ->  Nested Loop  (cost=5.72..1362.29 rows=130 width=19) (actual time=0.047..0.542 rows=101 loops=1)
+               Buffers: shared hit=404 read=3
+               ->  Bitmap Heap Scan on order_items i  (cost=5.43..413.99 rows=130 width=13) (actual time=0.041..0.253 rows=101 loops=1)
+                     Recheck Cond: (dish_id = 6)
+                     Heap Blocks: exact=101
+                     Buffers: shared hit=101 read=3
+                     ->  Bitmap Index Scan on idx_items_dish  (cost=0.00..5.40 rows=130 width=0) (actual time=0.028..0.028 rows=101 loops=1)
+                           Index Cond: (dish_id = 6)
+                           Buffers: shared read=3
+               ->  Index Scan using orders_pkey on orders o  (cost=0.29..7.29 rows=1 width=10) (actual time=0.003..0.003 rows=1 loops=101)
+                     Index Cond: (id = i.order_id)
+                     Buffers: shared hit=303
+ Planning:
+   Buffers: shared hit=31 read=1
+ Planning Time: 0.294 ms
+ Execution Time: 0.597 ms
+(22 rows)
+
+ plan_marker  
+--------------
+ Q4_FULL_SCAN
+(1 row)
+
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..1834.05 rows=100005 width=35) (actual time=0.005..6.908 rows=100005 loops=1)
+   Buffers: shared hit=834
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.075 ms
+ Execution Time: 11.159 ms
+(6 rows)
+
+  plan_marker   
+----------------
+ Q5_AGGREGATION
+(1 row)
+
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=2334.07..2334.12 rows=5 width=14) (actual time=26.228..26.230 rows=5 loops=1)
+   Group Key: status
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=834
+   ->  Seq Scan on orders  (cost=0.00..1834.05 rows=100005 width=6) (actual time=0.005..7.747 rows=100005 loops=1)
+         Buffers: shared hit=834
+ Planning Time: 0.046 ms
+ Execution Time: 26.247 ms
+(8 rows)
+
+
+psql:/workspace/scratch/d7eb52537964/lab8/sql/01_schema.sql:4: NOTICE:  schema "restaurant_lab8" already exists, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:24: NOTICE:  PASS: FK: отсутствующее блюдо [23503, fk_items_dish]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:26: NOTICE:  PASS: CHECK: недопустимый статус [23514, ck_orders_status]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:28: NOTICE:  PASS: NOT NULL: имя клиента [23502, ]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:30: NOTICE:  PASS: UNIQUE: email клиента [23505, uq_clients_email]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:32: NOTICE:  PASS: 1:1: повторный профиль [23505, user_profiles_pkey]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:34: NOTICE:  PASS: N:M: повторная позиция [23505, pk_order_items]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:36: NOTICE:  PASS: CHECK: количество больше нуля [23514, ck_items_quantity]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:38: NOTICE:  PASS: CHECK: положительная цена [23514, ck_dishes_price]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:40: NOTICE:  PASS: CHECK: время обновления [23514, ck_orders_dates]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:42: NOTICE:  PASS: RESTRICT: блюдо с заказами [23503, fk_items_dish]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:44: NOTICE:  PASS: RESTRICT: категория с блюдами [23503, fk_dishes_category]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:46: NOTICE:  PASS: RESTRICT: клиент с заказами [23503, fk_orders_client]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:58: NOTICE:  PASS: CASCADE -- позиции удалены вместе с заказом
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:75: NOTICE:  PASS: CASCADE -- профиль удалён вместе с сотрудником
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:75: NOTICE:  PASS: SET NULL -- заказы сотрудника сохранены
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:84: NOTICE:  PASS: историческая цена позиции не зависит от цены меню
+psql:/workspace/scratch/d7eb52537964/lab8/sql/06_optimization.sql:3: NOTICE:  index "idx_orders_client_created" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/06_optimization.sql:4: NOTICE:  index "idx_orders_waiter_status_created" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/06_optimization.sql:5: NOTICE:  index "idx_items_dish" does not exist, skipping

@@ -1,0 +1,14 @@
+HashAggregate  (cost=2334.07..2334.12 rows=5 width=14) (actual time=21.879..21.881 rows=5 loops=1)
+  Group Key: status
+  Batches: 1  Memory Usage: 24kB
+  Buffers: shared hit=834
+  ->  Seq Scan on orders  (cost=0.00..1834.05 rows=100005 width=6) (actual time=0.149..7.121 rows=100005 loops=1)
+        Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.056 ms
+Execution Time: 21.901 ms
+
+psql:/workspace/scratch/d7eb52537964/lab8/sql/06_optimization.sql:3: NOTICE:  index "idx_orders_client_created" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/06_optimization.sql:4: NOTICE:  index "idx_orders_waiter_status_created" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/06_optimization.sql:5: NOTICE:  index "idx_items_dish" does not exist, skipping
