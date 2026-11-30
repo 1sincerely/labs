@@ -1,0 +1,31 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName DejaVu Sans
+actor "Пользователь" as User
+participant "Клиент JS" as Client
+participant "PHP API" as API
+database "PostgreSQL" as DB
+User -> Client : Email и пароль
+Client -> API : POST /api/auth/login
+API -> DB : Найти users; password_verify
+API -> DB : Сохранить sha256 токена и срок
+API --> Client : token, expires_at, public user
+Client -> Client : Сохранить token в localStorage
+User -> Client : Создать заказ
+Client -> API : POST /api/orders + Bearer token
+API -> DB : Проверить токен, срок и пользователя
+alt Токен недействителен
+  API --> Client : 401 — показать вход
+else Роль не разрешает действие
+  API --> Client : 403 — показать отказ
+else Запрос разрешён
+  API -> DB : BEGIN; orders + order_items; COMMIT
+  API --> Client : 201 + Location + заказ
+end
+User -> Client : Выйти
+Client -> API : POST /api/auth/logout
+API -> DB : Удалить хеш токена
+API --> Client : 204
+Client -> Client : Удалить token и user
+@enduml

@@ -1,3 +1,4 @@
+import { escapeHtml } from '../services/ui.js';
 import { api } from '../services/api.js';
 import { auth } from '../services/auth.js';
 
@@ -11,28 +12,30 @@ export async function renderHome() {
         content: `<div class="loading">Загрузка...</div>`,
     });
 
+    const content = document.querySelector('.content');
     try {
         const [stats, orders] = await Promise.all([
             api.getStats(),
             api.getOrders(),
         ]);
 
-        const lastOrders = orders.slice(-5).reverse();
+        if (!content.isConnected) return;
+        const lastOrders = orders.slice(0, 5);
 
-        document.querySelector('.content').innerHTML = `
-            <div class="page-title">Добро пожаловать, ${user.name}!</div>
+        content.innerHTML = `
+            <div class="page-title">Добро пожаловать, ${escapeHtml(user.name)}!</div>
 
             <div class="stat-grid">
                 <div class="stat">
-                    <div class="stat-value">${stats.preparingOrders}</div>
+                    <div class="stat-value">${stats.byStatus.cooking}</div>
                     <div class="stat-label">Готовится</div>
                 </div>
                 <div class="stat">
-                    <div class="stat-value">${stats.newOrders}</div>
+                    <div class="stat-value">${stats.byStatus.new}</div>
                     <div class="stat-label">Новые</div>
                 </div>
                 <div class="stat">
-                    <div class="stat-value">${stats.paidOrders}</div>
+                    <div class="stat-value">${stats.byStatus.paid}</div>
                     <div class="stat-label">Оплачено</div>
                 </div>
             </div>
@@ -51,7 +54,7 @@ export async function renderHome() {
                         ${lastOrders.map(o => `
                             <tr onclick="location.hash='#/orders/${o.id}'" style="cursor:pointer;">
                                 <td>${o.id}</td>
-                                <td>${o.clientName}</td>
+                                <td>${escapeHtml(o.clientName)}</td>
                                 <td>${o.total} ₽</td>
                                 <td>${statusBadge(o.status)}</td>
                             </tr>
@@ -61,8 +64,8 @@ export async function renderHome() {
             </div>
         `;
     } catch (err) {
-        document.querySelector('.content').innerHTML =
-            `<div class="loading">Ошибка: ${err.message}</div>`;
+        if (content.isConnected) content.innerHTML =
+            `<div class="loading">Ошибка: ${escapeHtml(err.message)}</div>`;
     }
 }
 
@@ -75,5 +78,5 @@ function statusBadge(status) {
         cancelled: ['Отменён',   'badge-light'],
     };
     const [label, cls] = map[status] || [status, 'badge-light'];
-    return `<span class="badge ${cls}">${label}</span>`;
+    return `<span class="badge ${cls}">${escapeHtml(label)}</span>`;
 }

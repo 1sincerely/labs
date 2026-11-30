@@ -3,6 +3,12 @@
 use App\Controllers\HomeController;
 use App\Controllers\OrderController;
 use App\Controllers\DishController;
+use App\Controllers\AuthController;
+
+$router->post('/api/auth/login', [AuthController::class, 'login']);
+$router->get('/api/auth/me', [AuthController::class, 'me']);
+$router->post('/api/auth/logout', [AuthController::class, 'logout']);
+$router->get('/api/clients', [HomeController::class, 'clients']);
 
 $router->get('/api/stats', [HomeController::class, 'index']);
 

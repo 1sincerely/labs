@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Models\DishRepository;
 use App\Models\OrderRepository;
+use App\Models\ClientRepository;
 
 final class OrderController
 {
@@ -20,22 +21,29 @@ final class OrderController
 
     public function index(): void
     {
-        $status = $_GET['status'] ?? '';
-        $orders = $this->orders->all();
-
-        if ($status !== '') {
-            $orders = array_values(array_filter(
-                $orders,
-                fn(array $o): bool => $o['status'] === $status
-            ));
+        $filters = [];
+        foreach (['status', 'q', 'sort'] as $key) {
+            if (isset($_GET[$key]) && !is_string($_GET[$key])) {
+                validationError([$key => 'Ожидается строка']);
+            }
+            $filters[$key] = $_GET[$key] ?? '';
         }
+        $allowed = ['new', 'cooking', 'ready', 'paid', 'cancelled'];
+        if ($filters['status'] !== '' && !in_array($filters['status'], $allowed, true)) {
+            validationError(['status' => 'Недопустимый статус']);
+        }
+        if ($filters['sort'] === '') $filters['sort'] = '-id';
+        if (!in_array($filters['sort'], ['id', '-id', 'createdAt', '-createdAt', 'status', '-status', 'total', '-total'], true)) {
+            validationError(['sort' => 'Недопустимая сортировка']);
+        }
+        $orders = $this->orders->search($filters);
 
         json(array_map([$this, 'format'], $orders));
     }
 
     public function show(string $id): void
     {
-        $order = $this->orders->find((int) $id);
+        $order = $this->orders->find(resourceId($id));
         if ($order === null) {
             notFound('Заказ не найден');
         }
@@ -45,34 +53,64 @@ final class OrderController
 
     public function store(): void
     {
+        $user = require_role('admin', 'waiter');
         $data = body();
-
-        $clientName = trim($data['clientName'] ?? $data['client_name'] ?? '');
-        $dishId     = (int) ($data['dishId'] ?? $data['dish_id'] ?? 0);
-        $total      = (int) ($data['total'] ?? $data['amount'] ?? 0);
-
+        $clientId = $data['clientId'] ?? null;
+        $comment = $data['comment'] ?? '';
         $errors = [];
-        if (mb_strlen($clientName) < 3) {
-            $errors['clientName'] = 'Имя клиента — не короче 3 символов';
+
+        if ($clientId !== null && (!is_int($clientId) || $clientId < 1 || !(new ClientRepository())->find($clientId))) {
+            $errors['clientId'] = 'Выберите клиента из списка';
         }
-        if ($this->dishes->find($dishId) === null) {
-            $errors['dishId'] = 'Выберите блюдо из списка';
-        }
-        if ($total <= 0) {
-            $errors['total'] = 'Сумма должна быть больше нуля';
+        if (!is_string($comment)) {
+            $errors['comment'] = 'Комментарий должен быть строкой';
         }
 
+        $rawItems = $data['items'] ?? null;
+        $items = [];
+        $seen = [];
+        if (!is_array($rawItems) || !array_is_list($rawItems) || count($rawItems) === 0) {
+            $errors['items'] = 'Добавьте хотя бы одно блюдо';
+        } else {
+            foreach ($rawItems as $item) {
+                $item = is_object($item) ? (array) $item : $item;
+                if (!is_array($item) || !is_int($item['dishId'] ?? null) ||
+                    !is_int($item['quantity'] ?? null) || $item['quantity'] < 1 || $item['quantity'] > 2147483647) {
+                    $errors['items'] = 'Укажите блюдо и положительное целое количество';
+                    continue;
+                }
+                $dish = $this->dishes->find($item['dishId']);
+                if ($dish === null || !$dish['available']) {
+                    $errors['items'] = 'Выбрано отсутствующее или недоступное блюдо';
+                    continue;
+                }
+                if (isset($seen[$dish['id']])) {
+                    $errors['items'] = 'Одно блюдо не должно повторяться отдельной позицией';
+                    continue;
+                }
+                $notes = $item['notes'] ?? '';
+                if (!is_string($notes)) {
+                    $errors['items'] = 'Пожелания должны быть строкой';
+                    continue;
+                }
+                $seen[$dish['id']] = true;
+                $items[] = [
+                    'dish_id' => $dish['id'],
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $dish['price'],
+                    'notes' => $notes,
+                ];
+            }
+        }
         if ($errors) {
             validationError($errors);
         }
 
-        $order = $this->orders->add([
-            'dish_id'     => $dishId,
-            'client_name' => $clientName,
-            'status'      => 'new',
-            'amount'      => $total,
-            'created_at'  => date('Y-m-d H:i'),
-        ]);
+        $order = $this->orders->createWithItems([
+            'client_id' => $clientId,
+            'waiter_id' => $user['id'],
+            'comment' => $comment,
+        ], $items);
 
         header('Location: /api/orders/' . $order['id']);
         json($this->format($order), 201);
@@ -80,30 +118,27 @@ final class OrderController
 
     public function update(string $id): void
     {
-        $order = $this->orders->find((int) $id);
+        require_role('admin', 'waiter');
+        $order = $this->orders->find(resourceId($id));
         if ($order === null) {
             notFound('Заказ не найден');
         }
 
         $data = body();
 
-        if (isset($data['status'])) {
-            $allowed = ['new', 'cooking', 'ready', 'paid', 'cancelled'];
-            if (!in_array($data['status'], $allowed, true)) {
-                validationError(['status' => 'Недопустимый статус']);
-            }
-            $order['status'] = $data['status'];
+        $allowed = ['new', 'cooking', 'ready', 'paid', 'cancelled'];
+        if (!is_string($data['status'] ?? null) || !in_array($data['status'], $allowed, true)) {
+            validationError(['status' => 'Недопустимый статус']);
         }
-
-        $order['updated_at'] = date('Y-m-d H:i');
-
+        $order['status'] = $data['status'];
         $this->orders->save($order);
-        json($this->format($order));
+        json($this->format($this->orders->find((int) $id)));
     }
 
     public function destroy(string $id): void
     {
-        $order = $this->orders->find((int) $id);
+        require_role('admin');
+        $order = $this->orders->find(resourceId($id));
         if ($order === null) {
             notFound('Заказ не найден');
         }
@@ -115,13 +150,27 @@ final class OrderController
 
     private function format(array $order): array
     {
-        return [
-            'id'         => $order['id'],
-            'dishId'     => $order['dish_id'],
+        $result = [
+            'id'         => (int) $order['id'],
             'clientName' => $order['client_name'],
             'status'     => $order['status'],
-            'total'      => $order['amount'],
+            'total'      => (float) $order['total'],
             'createdAt'  => $order['created_at'],
+            'clientId'   => $order['client_id'] === null ? null : (int) $order['client_id'],
+            'waiterId'   => $order['waiter_id'] === null ? null : (int) $order['waiter_id'],
+            'waiterName' => $order['waiter_name'],
+            'comment'    => $order['comment'],
+            'updatedAt'  => $order['updated_at'],
         ];
+        if (isset($order['items'])) {
+            $result['items'] = array_map(fn(array $item): array => [
+                'dishId' => (int) $item['dish_id'],
+                'dishName' => $item['dish_name'],
+                'quantity' => (int) $item['quantity'],
+                'price' => (float) $item['unit_price'],
+                'notes' => $item['notes'],
+            ], $order['items']);
+        }
+        return $result;
     }
 }

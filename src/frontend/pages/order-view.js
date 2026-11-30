@@ -1,3 +1,4 @@
+import { escapeHtml } from '../services/ui.js';
 import { api } from '../services/api.js';
 import { auth } from '../services/auth.js';
 
@@ -10,37 +11,39 @@ export async function renderOrderView({ id }) {
         content: '<div class="loading">Загрузка...</div>',
     });
 
+    const content = document.querySelector('.content');
     try {
         const order = await api.getOrder(id);
-        renderOrder(order);
+        if (content.isConnected) renderOrder(order);
     } catch (err) {
-        document.querySelector('.content').innerHTML =
-            `<div class="loading">Ошибка: ${err.message}</div>`;
+        if (content.isConnected) content.innerHTML =
+            `<div class="loading">Ошибка: ${escapeHtml(err.message)}</div>`;
     }
 }
 
 function renderOrder(order) {
-    const statuses = ['new', 'accepted', 'cooking', 'ready', 'served', 'paid'];
+    const statuses = ['new', 'cooking', 'ready', 'paid', 'cancelled'];
+    const role = auth.getRole();
 
     document.querySelector('.content').innerHTML = `
         <div class="page-head">
             <div class="page-title">Заказ №${order.id}</div>
             <div style="display:flex; gap:8px;">
                 <button class="btn" onclick="location.hash='#/orders'">← Назад</button>
-                <button class="btn" id="delete-order-btn" style="border-color:#8b1a1a; color:#8b1a1a;">
+                ${role === 'admin' ? `<button class="btn" id="delete-order-btn" style="border-color:#8b1a1a; color:#8b1a1a;">
                     Удалить
-                </button>
+                </button>` : ''}
             </div>
         </div>
 
         <div class="card" style="margin-bottom:24px;">
             <div style="font-size:14px; padding:6px 0;">
                 <span style="color:#666; display:inline-block; width:100px;">Клиент:</span>
-                ${order.clientName}
+                ${escapeHtml(order.clientName)}
             </div>
             <div style="font-size:14px; padding:6px 0;">
                 <span style="color:#666; display:inline-block; width:100px;">Дата:</span>
-                ${order.createdAt}
+                ${escapeHtml(order.createdAt)}
             </div>
             <div style="font-size:14px; padding:6px 0;">
                 <span style="color:#666; display:inline-block; width:100px;">Статус:</span>
@@ -49,7 +52,7 @@ function renderOrder(order) {
             ${order.comment ? `
                 <div style="font-size:14px; padding:6px 0;">
                     <span style="color:#666; display:inline-block; width:100px;">Комментарий:</span>
-                    ${order.comment}
+                    ${escapeHtml(order.comment)}
                 </div>
             ` : ''}
         </div>
@@ -65,8 +68,8 @@ function renderOrder(order) {
                         <tr>
                             <td>${i + 1}</td>
                             <td>
-                                ${item.dishName}
-                                ${item.notes ? `<br><span style="font-size:12px; color:#666;">${item.notes}</span>` : ''}
+                                ${escapeHtml(item.dishName)}
+                                ${item.notes ? `<br><span style="font-size:12px; color:#666;">${escapeHtml(item.notes)}</span>` : ''}
                             </td>
                             <td>${item.quantity}</td>
                             <td>${item.price} ₽</td>
@@ -81,7 +84,7 @@ function renderOrder(order) {
             ИТОГО: ${order.total} ₽
         </div>
 
-        <div style="font-size:16px; font-weight:600; margin-bottom:12px;">Изменить статус</div>
+        ${['admin','waiter'].includes(role) ? `<div style="font-size:16px; font-weight:600; margin-bottom:12px;">Изменить статус</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
             ${statuses.map(s => `
                 <button class="btn btn-sm status-btn ${s === order.status ? 'btn-primary' : ''}"
@@ -89,14 +92,14 @@ function renderOrder(order) {
                     ${statusLabel(s)}
                 </button>
             `).join('')}
-        </div>
+        </div>` : ''}
     `;
 
     document.querySelectorAll('.status-btn').forEach(btn => {
         btn.addEventListener('click', () => changeStatus(order.id, btn.dataset.status));
     });
 
-    document.getElementById('delete-order-btn').addEventListener('click', () => deleteOrder(order.id, order.clientName));
+    document.getElementById('delete-order-btn')?.addEventListener('click', () => deleteOrder(order.id, order.clientName));
 }
 
 async function changeStatus(id, status) {
@@ -134,6 +137,7 @@ function statusLabel(s) {
         ready:     'Готов',
         served:    'Выдан',
         paid:      'Оплачен',
+        cancelled: 'Отменён',
     }[s] || s;
 }
 
@@ -148,5 +152,5 @@ function statusBadge(status) {
         cancelled: ['Отменён',   'badge-light'],
     };
     const [label, cls] = map[status] || [status, 'badge-light'];
-    return `<span class="badge ${cls}">${label}</span>`;
+    return `<span class="badge ${cls}">${escapeHtml(label)}</span>`;
 }

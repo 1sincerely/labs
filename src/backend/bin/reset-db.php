@@ -1,0 +1,22 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli') exit;
+if(!defined('BASE_PATH')) define('BASE_PATH',dirname(__DIR__));
+if(!defined('APP_PATH')) define('APP_PATH',BASE_PATH.'/app');
+require_once APP_PATH.'/autoload.php';require_once APP_PATH.'/helpers.php';
+if(config('db')['name']!=='restaurant_app' && !str_ends_with(config('db')['name'],'_test')) {
+    fwrite(STDERR,"Сброс разрешён для restaurant_app или базы с суффиксом _test.\n");exit(1);
+}
+try {
+    $pdo=\App\Core\Database::connection();
+    // auth_tokens зависит от users, поэтому удаляется перед исходной схемой ЛР8.
+    $pdo->exec('DROP TABLE IF EXISTS restaurant_lab8.auth_tokens');
+    foreach(['01_schema.sql','02_seed.sql','09_auth.sql'] as $file) {
+        $sql=file_get_contents(BASE_PATH.'/../database/sql/'.$file);$pdo->exec($sql);
+        echo "Выполнен $file\n";
+    }
+    $stmt=$pdo->prepare('UPDATE users SET password_hash=:hash');
+    $stmt->execute(['hash'=>password_hash('123456',PASSWORD_DEFAULT)]);
+    $pdo->exec('ALTER TABLE users ALTER COLUMN password_hash SET NOT NULL');
+    echo "База подготовлена. Учебный пароль: 123456\n";
+} catch(\Throwable $e) {fwrite(STDERR,$e->getMessage()."\n");exit(1);}

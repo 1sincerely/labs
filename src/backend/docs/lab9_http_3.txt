@@ -1,0 +1,10 @@
+$ curl -i -X POST http://127.0.0.1:8765/api/orders -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" --data '{"items":[]}'
+
+HTTP/1.1 422 Unknown Status Code
+Host: 127.0.0.1:8765
+Date: Sun, 29 Nov 2026 20:53:30 GMT
+Connection: close
+X-Powered-By: PHP/8.4.28
+Content-Type: application/json; charset=utf-8
+
+{"error":"Ошибка валидации","errors":{"items":"Добавьте хотя бы одно блюдо"}}
