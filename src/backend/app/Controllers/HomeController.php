@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Models\DishRepository;
 use App\Models\OrderRepository;
+use App\Models\ClientRepository;
 
 final class HomeController
 {
@@ -23,7 +24,7 @@ final class HomeController
         $orders = $this->orders->all();
         $dishes = $this->dishes->all();
 
-        $byStatus = ['new' => 0, 'cooking' => 0, 'ready' => 0, 'paid' => 0];
+        $byStatus = ['new' => 0, 'cooking' => 0, 'ready' => 0, 'paid' => 0, 'cancelled' => 0];
         foreach ($orders as $order) {
             if (isset($byStatus[$order['status']])) {
                 $byStatus[$order['status']]++;
@@ -35,5 +36,10 @@ final class HomeController
             'totalDishes' => count($dishes),
             'byStatus'    => $byStatus,
         ]);
+    }
+
+    public function clients(): void
+    {
+        json((new ClientRepository())->all());
     }
 }

@@ -7,25 +7,54 @@ async function request(method, path, body) {
     const options = { method, headers };
     if (body) options.body = JSON.stringify(body);
 
-    const result = await fetch(path, options);
-
-    if (result.status === 401) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        location.hash = '#/login';
-        throw new Error('Сессия истекла');
+    let result;
+    try {
+        result = await fetch(path, options);
+    } catch {
+        throw new ApiError('Нет связи с сервером. Проверьте подключение.', 0);
     }
 
-    const data = result.status === 204 ? null : await result.json();
+    if (result.status === 401 && path !== '/api/auth/login') {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        sessionStorage.setItem('authMessage', 'Сессия истекла. Войдите снова.');
+        location.hash = '#/login';
 
-    if (!result.ok) throw new Error(data?.error || 'Ошибка: ' + result.status);
+    }
+
+    let data = null;
+    if (result.status !== 204) {
+        try {
+            data = await result.json();
+        } catch {
+            throw new ApiError('Сервер вернул некорректный ответ.', result.status);
+        }
+    }
+
+    if (!result.ok) throw new ApiError(data?.error || 'Ошибка: ' + result.status, result.status, data?.errors);
 
     return data;
 }
 
+export class ApiError extends Error {
+    constructor(message, status, errors = {}) {
+        super(message);
+        this.status = status;
+        this.errors = errors;
+    }
+}
+
 export const api = {
-    login(login, password) {
-        return request('POST', '/api/auth/login', { login, password });
+    me() {
+        return request('GET', '/api/auth/me');
+    },
+
+    logout() {
+        return request('POST', '/api/auth/logout');
+    },
+
+    login(email, password) {
+        return request('POST', '/api/auth/login', { email, password });
     },
 
     getStats() {
@@ -34,7 +63,7 @@ export const api = {
 
     getOrders(filters) {
         let base = '/api/orders';
-        const searchParams = filters ? new URLSearchParams(filters).toString() : '';
+        const searchParams = filters ? new URLSearchParams({ sort: '-id', ...filters }).toString() : '';
         if (searchParams) base += '?' + searchParams;
         return request('GET', base);
     },
@@ -48,7 +77,7 @@ export const api = {
     },
 
     updateOrderStatus(id, status) {
-        return request('PUT', '/api/orders/' + id + '/status', { status });
+        return request('PATCH', '/api/orders/' + id, { status });
     },
 
     deleteOrder(id) {

@@ -1,3 +1,4 @@
+import { escapeHtml } from '../services/ui.js';
 import { api } from '../services/api.js';
 import { auth } from '../services/auth.js';
 
@@ -23,14 +24,14 @@ export async function renderOrderCreate() {
                 </div>
                 <div class="panel">
                     <div class="panel-title">Корзина</div>
-                    <div id="cart-list"></div>
+                    <div id="cart-list"></div><div class="field-error" id="error-items"></div>
                     <div style="margin-top:16px;">
                         <label class="field-label">Клиент</label>
-                        <select class="input input-sm" id="client-select"></select>
+                        <select class="input input-sm" id="client-select"></select><div class="field-error" id="error-clientId"></div>
                     </div>
                     <div>
                         <label class="field-label">Комментарий</label>
-                        <textarea class="input" id="comment" placeholder="Особые пожелания..."></textarea>
+                        <textarea class="input" id="comment" placeholder="Особые пожелания..."></textarea><div class="field-error" id="error-comment"></div>
                     </div>
                     <div class="total" id="cart-total">ИТОГО: 0 ₽</div>
                     <button class="btn btn-primary btn-block" id="create-btn" disabled>
@@ -41,17 +42,20 @@ export async function renderOrderCreate() {
         `,
     });
 
+    const content = document.querySelector('.content');
     try {
         const [dishes, clients] = await Promise.all([
             api.getMenu(),
             api.getClients(),
         ]);
 
+        if (!content.isConnected) return;
         renderDishes(dishes);
         renderClients(clients);
     } catch (err) {
+        if (!content.isConnected) return;
         document.getElementById('dishes-list').innerHTML =
-            `<div class="loading">Ошибка: ${err.message}</div>`;
+            `<div class="loading">Ошибка: ${escapeHtml(err.message)}</div>`;
     }
 
     document.getElementById('dish-search').addEventListener('input', (e) => {
@@ -76,10 +80,10 @@ function renderDishes(dishes) {
     }
 
     list.innerHTML = available.map(d => `
-        <div class="dish-card" data-id="${d.id}" data-name="${d.name}" data-price="${d.price}">
+        <div class="dish-card" data-id="${d.id}" data-name="${escapeHtml(d.name)}" data-price="${d.price}">
             <div>
-                <div class="dish-name">${d.name}</div>
-                <div class="dish-price">${d.price} ₽ / ${d.weight} г</div>
+                <div class="dish-name">${escapeHtml(d.name)}</div>
+                <div class="dish-price">${d.price} ₽</div>
             </div>
             <button class="btn btn-sm btn-primary add-dish-btn">+ Добавить</button>
         </div>
@@ -101,8 +105,8 @@ function renderDishes(dishes) {
 
 function renderClients(clients) {
     const select = document.getElementById('client-select');
-    select.innerHTML = clients.map(c =>
-        `<option value="${c.id}">${c.name}</option>`
+    select.innerHTML = '<option value="0">Выберите клиента</option>' + clients.map(c =>
+        `<option value="${c.id}">${escapeHtml(c.name)}</option>`
     ).join('');
 }
 
@@ -125,7 +129,7 @@ function renderCart() {
         cartEl.innerHTML = cart.map(item => `
             <div class="cart-item">
                 <div>
-                    <div>${item.dishName}</div>
+                    <div>${escapeHtml(item.dishName)}</div>
                     <div style="font-size:12px; color:#666;">
                         ${item.quantity} × ${item.price} ₽
                     </div>
@@ -169,17 +173,22 @@ async function submitOrder() {
     const btn = document.getElementById('create-btn');
     btn.disabled = true;
     btn.textContent = 'Создание...';
+    document.querySelectorAll('.field-error').forEach(x => x.textContent = '');
 
     try {
         const order = await api.createOrder({
             clientId: Number(document.getElementById('client-select').value),
             comment: document.getElementById('comment').value,
-            items: cart,
+            items: cart.map(({ dishId, quantity, notes }) => ({ dishId, quantity, notes })),
         });
 
         window.showToast('Заказ создан');
         location.hash = `#/orders/${order.id}`;
     } catch (err) {
+        for (const [key, value] of Object.entries(err.errors || {})) {
+            const el = document.getElementById('error-' + key);
+            if (el) el.textContent = value;
+        }
         window.showToast(err.message, 'error');
         btn.disabled = false;
         btn.textContent = 'Создать заказ';
