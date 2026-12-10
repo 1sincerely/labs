@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\DishRepository;
+use App\Models\CachedDishRepository;
 use App\Models\OrderRepository;
+use App\Models\CachedOrderRepository;
 
 final class DishController
 {
@@ -14,8 +16,8 @@ final class DishController
 
     public function __construct()
     {
-        $this->dishes = new DishRepository();
-        $this->orders = new OrderRepository();
+        $this->dishes = new CachedDishRepository();
+        $this->orders = new CachedOrderRepository();
     }
 
     public function index(): void

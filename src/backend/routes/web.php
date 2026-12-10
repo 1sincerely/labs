@@ -23,3 +23,9 @@ $router->get('/api/dishes/{id}', [DishController::class, 'show']);
 $router->post('/api/dishes', [DishController::class, 'store']);
 $router->patch('/api/dishes/{id}', [DishController::class, 'update']);
 $router->delete('/api/dishes/{id}', [DishController::class, 'destroy']);
+
+$router->get('/api/notifications', [\App\Controllers\AsyncController::class, 'notifications']);
+$router->post('/api/reports', [\App\Controllers\AsyncController::class, 'createReport']);
+$router->get('/api/reports/{id}', [\App\Controllers\AsyncController::class, 'showReport']);
+$router->get('/api/reports/{id}/download', [\App\Controllers\AsyncController::class, 'downloadReport']);
+$router->get('/api/queue/stats', [\App\Controllers\AsyncController::class, 'queueStats']);

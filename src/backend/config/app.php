@@ -13,5 +13,17 @@ return [
         'password' => getenv('DB_PASSWORD') ?: '',
     ],
     'token_ttl' => 7200,
+    'queue' => [
+        'max_attempts' => 3,
+        'retry_delay' => 2,
+        'notification_delay' => (float)(getenv('NOTIFICATION_DELAY') !== false ? getenv('NOTIFICATION_DELAY') : 2),
+        'report_delay' => (float)(getenv('REPORT_DELAY') !== false ? getenv('REPORT_DELAY') : 1),
+    ],
+    'cache' => [
+        'enabled' => getenv('CACHE_ENABLED') !== '0',
+        'host' => getenv('REDIS_HOST') ?: '127.0.0.1',
+        'port' => (int)(getenv('REDIS_PORT') ?: 6379),
+        'prefix' => getenv('REDIS_PREFIX') ?: 'restaurant:'.(getenv('DB_NAME') ?: 'restaurant_app').':',
+    ],
 ];
 

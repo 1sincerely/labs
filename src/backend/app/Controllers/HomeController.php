@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\DishRepository;
+use App\Models\CachedDishRepository;
 use App\Models\OrderRepository;
+use App\Models\CachedOrderRepository;
 use App\Models\ClientRepository;
 
 final class HomeController
@@ -15,27 +17,13 @@ final class HomeController
 
     public function __construct()
     {
-        $this->orders = new OrderRepository();
-        $this->dishes = new DishRepository();
+        $this->orders = new CachedOrderRepository();
+        $this->dishes = new CachedDishRepository();
     }
 
     public function index(): void
     {
-        $orders = $this->orders->all();
-        $dishes = $this->dishes->all();
-
-        $byStatus = ['new' => 0, 'cooking' => 0, 'ready' => 0, 'paid' => 0, 'cancelled' => 0];
-        foreach ($orders as $order) {
-            if (isset($byStatus[$order['status']])) {
-                $byStatus[$order['status']]++;
-            }
-        }
-
-        json([
-            'totalOrders' => count($orders),
-            'totalDishes' => count($dishes),
-            'byStatus'    => $byStatus,
-        ]);
+        json($this->orders->statistics() + ['totalDishes' => $this->dishes->count()]);
     }
 
     public function clients(): void

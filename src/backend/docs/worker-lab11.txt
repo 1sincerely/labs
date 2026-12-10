@@ -1,0 +1,10 @@
+Возвращено в очередь: 0
+9ca63ef7f49be28f notification готово за 2.003 с
+Воркер остановлен.
+{
+    "waiting": 0,
+    "processing": 0,
+    "delayed": 0,
+    "dead": 0,
+    "oldest_seconds": null
+}

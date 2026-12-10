@@ -1,0 +1,6 @@
+PATCH /api/orders/6
+HTTP/1.1 200 OK
+X-Job-Id: 9ca63ef7f49be28f
+{"id":6,"clientName":"Гость","status":"ready","total":730,"createdAt":"2026-09-08 12:40:00+03","clientId":null,"waiterId":4,"waiterName":"Ольга Кузнецова","comment":"Гость без карточки клиента","updatedAt":"2026-12-10 14:59:55.976136+03","items":[{"dishId":5,"dishName":"Лимонад","quantity":1,"price":180,"notes":"Без льда"},{"dishId":6,"dishName":"Пицца","quantity":1,"price":550,"notes":""}]}
+{"waiting":1,"processing":0,"delayed":0,"dead":0,"oldest_seconds":0}
+{"id":"9ca63ef7f49be28f","type":"notification","payload":{"order_id":6,"actor_id":2,"old_status":"paid","new_status":"ready"},"attempts":0,"created_at":"2026-12-10T11:59:55+00:00"}
