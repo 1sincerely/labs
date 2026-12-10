@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 use App\Core\Database;
+use App\Core\Events;
 use App\Core\Queue;
 use App\Jobs\Jobs;
 final class AsyncController
@@ -57,6 +58,8 @@ final class AsyncController
         if ($report['status'] !== 'done') json(['error'=>'Отчёт ещё не готов'],409);
         $file = BASE_PATH.'/storage/reports/'.$report['job_id'].'.csv';
         if (!is_file($file)) notFound('Файл отчёта не найден');
+        Events::log('report_downloaded','Скачан отчёт №'.$id,['rows_count'=>(int)$report['rows_count']],
+            ['entity_type'=>'report','entity_id'=>(int)$id]);
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="orders-'.$report['id'].'.csv"');
         readfile($file);

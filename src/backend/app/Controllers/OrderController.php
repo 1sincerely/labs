@@ -10,6 +10,7 @@ use App\Models\OrderRepository;
 use App\Models\CachedOrderRepository;
 use App\Models\ClientRepository;
 use App\Jobs\Jobs;
+use App\Core\Events;
 
 final class OrderController
 {
@@ -122,6 +123,9 @@ final class OrderController
             'comment' => $comment,
         ], $items);
 
+        Events::log('order_created','Создан заказ №'.$order['id'],[
+            'client_id'=>$order['client_id'], 'items_count'=>count($items),
+        ],['entity_type'=>'order','entity_id'=>$order['id']]);
         header('Location: /api/orders/' . $order['id']);
         json($this->format($order), 201);
     }
@@ -144,6 +148,9 @@ final class OrderController
         $order['status'] = $data['status'];
         $this->orders->save($order);
         if ($oldStatus !== $order['status']) {
+            Events::log('order_updated','Изменён заказ №'.$id,[
+                'changed'=>['status'], 'status'=>[$oldStatus,$order['status']],
+            ],['entity_type'=>'order','entity_id'=>(int)$id]);
             $job = Jobs::make('notification', [
                 'order_id'=>(int)$id, 'actor_id'=>require_auth()['id'],
                 'old_status'=>$oldStatus, 'new_status'=>$order['status'],
@@ -163,6 +170,7 @@ final class OrderController
         }
 
         $this->orders->delete((int) $id);
+        Events::log('order_deleted','Удалён заказ №'.$id,['status'=>$order['status']],['entity_type'=>'order','entity_id'=>(int)$id]);
         http_response_code(204);
         exit;
     }
