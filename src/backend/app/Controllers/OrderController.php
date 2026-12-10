@@ -9,6 +9,7 @@ use App\Models\CachedDishRepository;
 use App\Models\OrderRepository;
 use App\Models\CachedOrderRepository;
 use App\Models\ClientRepository;
+use App\Jobs\Jobs;
 
 final class OrderController
 {
@@ -139,8 +140,17 @@ final class OrderController
         if (!is_string($data['status'] ?? null) || !in_array($data['status'], $allowed, true)) {
             validationError(['status' => 'Недопустимый статус']);
         }
+        $oldStatus = $order['status'];
         $order['status'] = $data['status'];
         $this->orders->save($order);
+        if ($oldStatus !== $order['status']) {
+            $job = Jobs::make('notification', [
+                'order_id'=>(int)$id, 'actor_id'=>require_auth()['id'],
+                'old_status'=>$oldStatus, 'new_status'=>$order['status'],
+            ]);
+            $jobId = Jobs::dispatch($job);
+            if ($jobId !== null) header('X-Job-Id: '.$jobId);
+        }
         json($this->format($this->orders->find((int) $id)));
     }
 

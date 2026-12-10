@@ -1,0 +1,6 @@
+PATCH /api/orders/6
+HTTP/1.1 200 OK
+{"id":6,"clientName":"Гость","status":"paid","total":730,"createdAt":"2026-09-08 12:40:00+03","clientId":null,"waiterId":4,"waiterName":"Ольга Кузнецова","comment":"Гость без карточки клиента","updatedAt":"2026-12-10 14:59:09.537513+03","items":[{"dishId":5,"dishName":"Лимонад","quantity":1,"price":180,"notes":"Без льда"},{"dishId":6,"dishName":"Пицца","quantity":1,"price":550,"notes":""}]}
+POST /api/reports
+HTTP/1.1 503 Service Unavailable
+{"error":"Очередь недоступна","id":3}
