@@ -1,0 +1,15 @@
+Limit  (cost=2084.49..2084.54 rows=20 width=18) (actual time=5.283..5.286 rows=20 loops=1)
+  Buffers: shared hit=834
+  ->  Sort  (cost=2084.49..2084.54 rows=20 width=18) (actual time=5.282..5.283 rows=20 loops=1)
+        Sort Key: created_at DESC, id DESC
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=834
+        ->  Seq Scan on orders  (cost=0.00..2084.06 rows=20 width=18) (actual time=0.008..5.268 rows=20 loops=1)
+              Filter: (client_id = 1042)
+              Rows Removed by Filter: 99985
+              Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=43
+Planning Time: 0.134 ms
+Execution Time: 5.300 ms
+CREATE INDEX

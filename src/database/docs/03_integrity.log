@@ -1,0 +1,37 @@
+BEGIN
+SET
+CREATE FUNCTION
+
+
+
+
+
+
+
+
+
+
+
+
+DO
+DO
+DO
+ROLLBACK
+5
+
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:24: NOTICE:  PASS: FK: отсутствующее блюдо [23503, fk_items_dish]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:26: NOTICE:  PASS: CHECK: недопустимый статус [23514, ck_orders_status]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:28: NOTICE:  PASS: NOT NULL: имя клиента [23502, ]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:30: NOTICE:  PASS: UNIQUE: email клиента [23505, uq_clients_email]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:32: NOTICE:  PASS: 1:1: повторный профиль [23505, user_profiles_pkey]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:34: NOTICE:  PASS: N:M: повторная позиция [23505, pk_order_items]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:36: NOTICE:  PASS: CHECK: количество больше нуля [23514, ck_items_quantity]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:38: NOTICE:  PASS: CHECK: положительная цена [23514, ck_dishes_price]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:40: NOTICE:  PASS: CHECK: время обновления [23514, ck_orders_dates]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:42: NOTICE:  PASS: RESTRICT: блюдо с заказами [23503, fk_items_dish]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:44: NOTICE:  PASS: RESTRICT: категория с блюдами [23503, fk_dishes_category]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:46: NOTICE:  PASS: RESTRICT: клиент с заказами [23503, fk_orders_client]
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:58: NOTICE:  PASS: CASCADE -- позиции удалены вместе с заказом
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:75: NOTICE:  PASS: CASCADE -- профиль удалён вместе с сотрудником
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:75: NOTICE:  PASS: SET NULL -- заказы сотрудника сохранены
+psql:/workspace/scratch/d7eb52537964/lab8/sql/03_integrity.sql:84: NOTICE:  PASS: историческая цена позиции не зависит от цены меню

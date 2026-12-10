@@ -1,0 +1,6 @@
+Seq Scan on orders  (cost=0.00..1834.05 rows=100005 width=35) (actual time=0.005..6.899 rows=100005 loops=1)
+  Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=10
+Planning Time: 0.036 ms
+Execution Time: 10.661 ms

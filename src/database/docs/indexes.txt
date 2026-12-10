@@ -1,0 +1,41 @@
+   tablename   |            indexname             |                                                             indexdef                                                              
+---------------+----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------
+ categories    | categories_pkey                  | CREATE UNIQUE INDEX categories_pkey ON restaurant_lab8.categories USING btree (id)
+ categories    | uq_categories_name               | CREATE UNIQUE INDEX uq_categories_name ON restaurant_lab8.categories USING btree (name)
+ clients       | clients_pkey                     | CREATE UNIQUE INDEX clients_pkey ON restaurant_lab8.clients USING btree (id)
+ clients       | uq_clients_email                 | CREATE UNIQUE INDEX uq_clients_email ON restaurant_lab8.clients USING btree (email)
+ dishes        | dishes_pkey                      | CREATE UNIQUE INDEX dishes_pkey ON restaurant_lab8.dishes USING btree (id)
+ order_items   | idx_items_dish                   | CREATE INDEX idx_items_dish ON restaurant_lab8.order_items USING btree (dish_id)
+ order_items   | pk_order_items                   | CREATE UNIQUE INDEX pk_order_items ON restaurant_lab8.order_items USING btree (order_id, dish_id)
+ orders        | idx_orders_client_created        | CREATE INDEX idx_orders_client_created ON restaurant_lab8.orders USING btree (client_id, created_at DESC, id DESC)
+ orders        | idx_orders_waiter_status_created | CREATE INDEX idx_orders_waiter_status_created ON restaurant_lab8.orders USING btree (waiter_id, status, created_at DESC, id DESC)
+ orders        | orders_pkey                      | CREATE UNIQUE INDEX orders_pkey ON restaurant_lab8.orders USING btree (id)
+ user_profiles | user_profiles_pkey               | CREATE UNIQUE INDEX user_profiles_pkey ON restaurant_lab8.user_profiles USING btree (user_id)
+ users         | uq_users_login                   | CREATE UNIQUE INDEX uq_users_login ON restaurant_lab8.users USING btree (login)
+ users         | users_pkey                       | CREATE UNIQUE INDEX users_pkey ON restaurant_lab8.users USING btree (id)
+(13 rows)
+
+             relname              |   bytes    
+----------------------------------+------------
+ categories                       | 8192 bytes
+ categories_pkey                  | 16 kB
+ clients                          | 448 kB
+ clients_pkey                     | 128 kB
+ dishes                           | 8192 bytes
+ dishes_pkey                      | 16 kB
+ idx_items_dish                   | 2056 kB
+ idx_orders_client_created        | 3984 kB
+ idx_orders_waiter_status_created | 4696 kB
+ order_items                      | 15 MB
+ orders                           | 6672 kB
+ orders_pkey                      | 2208 kB
+ pk_order_items                   | 8792 kB
+ uq_categories_name               | 16 kB
+ uq_clients_email                 | 432 kB
+ uq_users_login                   | 16 kB
+ user_profiles                    | 8192 bytes
+ user_profiles_pkey               | 16 kB
+ users                            | 8192 bytes
+ users_pkey                       | 16 kB
+(20 rows)
+

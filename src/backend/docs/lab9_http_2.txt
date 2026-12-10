@@ -1,0 +1,10 @@
+$ curl -i -X DELETE http://127.0.0.1:8765/api/orders/2 -H "Authorization: Bearer $WAITER_TOKEN"
+
+HTTP/1.1 403 Forbidden
+Host: 127.0.0.1:8765
+Date: Sun, 29 Nov 2026 20:53:30 GMT
+Connection: close
+X-Powered-By: PHP/8.4.28
+Content-Type: application/json; charset=utf-8
+
+{"error":"Недостаточно прав для этого действия"}

@@ -371,3 +371,5 @@ tbody tr:hover { background: var(--bg); }
     border-top: 1px solid var(--border);
     margin-top: auto;
 }
+
+.field-error { color: #a12626; font-size: 13px; margin-top: 6px; }

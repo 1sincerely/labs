@@ -1,11 +1,9 @@
-import { setupMockApi, mockApi } from './services/mocks/mock-api.js';
 import { router } from './services/router.js';
+import { auth } from './services/auth.js';
+import { escapeHtml } from './services/ui.js';
 import { renderLogin } from './pages/login.js';
 import { renderHome } from './pages/home.js';
 import { renderOrders } from './pages/orders.js';
-
-setupMockApi();
-window.MockApi = mockApi;
 
 window.showToast = function (message, type = 'success') {
     const toast = document.getElementById('toast');
@@ -43,13 +41,13 @@ window.renderLayout = function ({ active, role, content }) {
         <div class="header">
             <div class="logo">RESTAURANT</div>
             <div class="header-right">
-                <span style="font-size:14px; color:#666;">${user?.name || ''}</span>
+                <span style="font-size:14px; color:#666;">${escapeHtml(user?.name)}</span>
                 <button class="btn btn-sm" id="logout-btn">Выйти</button>
             </div>
         </div>
         <div class="layout">
             <div class="sidebar">
-                ${sidebarItems.map(item => `
+                ${sidebarItems.filter(item => ['home', 'orders'].includes(item.id)).map(item => `
                     <a class="sidebar-item ${item.id === active ? 'active' : ''}"
                        href="${item.hash}">
                         ${item.label}
@@ -60,17 +58,21 @@ window.renderLayout = function ({ active, role, content }) {
         </div>
     `;
 
-    document.getElementById('logout-btn').addEventListener('click', () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        location.hash = '#/login';
+    document.getElementById('logout-btn').addEventListener('click', async (event) => {
+        event.target.disabled = true;
+        try {
+            await auth.logout();
+        } catch (error) {
+            window.showToast(error.message, 'error');
+            event.target.disabled = false;
+        }
     });
 };
 
 router
     .add('#/login', renderLogin)
     .add('#/', renderHome, { requiresAuth: true })
-    .add('#/orders', renderOrders, { requiresAuth: true, roles: ['admin', 'waiter'] })
+    .add('#/orders', renderOrders, { requiresAuth: true })
     .add('#/orders/new', async () => {
         const { renderOrderCreate } = await import('./pages/order-create.js');
         return renderOrderCreate();

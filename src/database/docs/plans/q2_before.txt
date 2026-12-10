@@ -1,0 +1,15 @@
+Limit  (cost=2362.24..2362.37 rows=50 width=12) (actual time=7.435..7.440 rows=50 loops=1)
+  Buffers: shared hit=834
+  ->  Sort  (cost=2362.24..2364.36 rows=848 width=12) (actual time=7.434..7.436 rows=50 loops=1)
+        Sort Key: created_at DESC, id DESC
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=834
+        ->  Seq Scan on orders  (cost=0.00..2334.07 rows=848 width=12) (actual time=0.008..7.278 rows=869 loops=1)
+              Filter: ((waiter_id = 1007) AND ((status)::text = 'cooking'::text))
+              Rows Removed by Filter: 99136
+              Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.081 ms
+Execution Time: 7.449 ms
+CREATE INDEX

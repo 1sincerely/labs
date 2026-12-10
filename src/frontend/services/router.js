@@ -1,3 +1,4 @@
+import { escapeHtml } from './ui.js';
 import { auth } from './auth.js';
 
 export const router = {
@@ -53,7 +54,7 @@ export const router = {
                 document.getElementById('app').innerHTML =
                     `<div style="padding:40px; text-align:center;">
                         <h2>Ошибка</h2>
-                        <p>${err.message}</p>
+                        <p>${escapeHtml(err.message)}</p>
                     </div>`;
             }
             return;
