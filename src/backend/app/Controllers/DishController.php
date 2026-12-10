@@ -26,7 +26,7 @@ final class DishController
 
     public function show(string $id): void
     {
-        $dish = $this->dishes->find((int) $id);
+        $dish = $this->dishes->find(resourceId($id));
         if ($dish === null) {
             notFound('Блюдо не найдено');
         }
@@ -37,7 +37,7 @@ final class DishController
                 'id'         => $o['id'],
                 'clientName' => $o['client_name'],
                 'status'     => $o['status'],
-                'total'      => $o['amount'],
+                'total'      => (float) $o['total'],
                 'createdAt'  => $o['created_at'],
             ],
             $this->orders->byDish((int) $id)
@@ -48,18 +48,31 @@ final class DishController
 
     public function store(): void
     {
+        require_role('admin');
         $data = body();
 
-        $name        = trim($data['name'] ?? '');
-        $description = trim($data['description'] ?? '');
-        $price       = (int) ($data['price'] ?? 0);
+        $name        = is_string($data['name'] ?? null) ? trim($data['name']) : '';
+        $description = $data['description'] ?? '';
+        $price       = $data['price'] ?? 0;
+        $categoryId  = $data['categoryId'] ?? null;
+        $available   = $data['available'] ?? true;
 
         $errors = [];
         if (mb_strlen($name) < 2) {
             $errors['name'] = 'Название — не короче 2 символов';
         }
-        if ($price <= 0) {
+        if ((!is_int($price) && !is_float($price)) || !is_finite((float) $price) || $price <= 0 || $price >= 10000000000) {
             $errors['price'] = 'Цена должна быть больше нуля';
+        }
+
+        if (!is_string($description)) {
+            $errors['description'] = 'Ожидается строка';
+        }
+        if (!is_int($categoryId) || $categoryId < 1 || !$this->dishes->categoryExists($categoryId)) {
+            $errors['categoryId'] = 'Выберите существующую категорию';
+        }
+        if (!is_bool($available)) {
+            $errors['available'] = 'Ожидается true или false';
         }
 
         if ($errors) {
@@ -70,6 +83,8 @@ final class DishController
             'name'        => $name,
             'description' => $description,
             'price'       => $price,
+            'category_id' => $categoryId,
+            'available'   => $available ? 'true' : 'false',
         ]);
 
         header('Location: /api/dishes/' . $dish['id']);
@@ -78,31 +93,49 @@ final class DishController
 
     public function update(string $id): void
     {
-        $dish = $this->dishes->find((int) $id);
+        require_role('admin');
+        $dish = $this->dishes->find(resourceId($id));
         if ($dish === null) {
             notFound('Блюдо не найдено');
         }
 
         $data = body();
 
-        if (isset($data['name'])) {
-            $name = trim($data['name']);
+        if (array_key_exists('name', $data)) {
+            $name = is_string($data['name']) ? trim($data['name']) : '';
             if (mb_strlen($name) < 2) {
                validationError(['name' => 'Название — не короче 2 символов']);
             }
             $dish['name'] = $name;
         }
 
-        if (isset($data['description'])) {
+        if (array_key_exists('description', $data)) {
+            if (!is_string($data['description'])) {
+                validationError(['description' => 'Ожидается строка']);
+            }
             $dish['description'] = trim($data['description']);
         }
 
-        if (isset($data['price'])) {
-            $price = (int) $data['price'];
-            if ($price <= 0) {
+        if (array_key_exists('price', $data)) {
+            $price = $data['price'];
+            if ((!is_int($price) && !is_float($price)) || !is_finite((float) $price) || $price <= 0 || $price >= 10000000000) {
                 validationError(['price' => 'Цена должна быть больше нуля']);
             }
             $dish['price'] = $price;
+        }
+
+        if (array_key_exists('categoryId', $data)) {
+            $categoryId = $data['categoryId'];
+            if (!is_int($categoryId) || $categoryId < 1 || !$this->dishes->categoryExists($categoryId)) {
+                validationError(['categoryId' => 'Выберите существующую категорию']);
+            }
+            $dish['category_id'] = $categoryId;
+        }
+        if (array_key_exists('available', $data)) {
+            if (!is_bool($data['available'])) {
+                validationError(['available' => 'Ожидается true или false']);
+            }
+            $dish['available'] = $data['available'];
         }
 
         $this->dishes->save($dish);
@@ -111,7 +144,8 @@ final class DishController
 
     public function destroy(string $id): void
     {
-        $dish = $this->dishes->find((int) $id);
+        require_role('admin');
+        $dish = $this->dishes->find(resourceId($id));
         if ($dish === null) {
             notFound('Блюдо не найдено');
         }
@@ -129,7 +163,9 @@ final class DishController
             'id'          => $dish['id'],
             'name'        => $dish['name'],
             'description' => $dish['description'],
-            'price'       => $dish['price'],
+            'price'       => (float) $dish['price'],
+            'categoryId'  => (int) $dish['category_id'],
+            'available'   => (bool) $dish['available'],
         ];
     }
 }

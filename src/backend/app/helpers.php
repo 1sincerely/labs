@@ -77,3 +77,25 @@ function notFound(string $message = 'Ресурс не найден'): never
 {
     json(['error' => $message], 404);
 }
+
+function resourceId(string $id): int
+{
+    if (!ctype_digit($id) || strlen($id)>10 || (int)$id<1 || (int)$id>2147483647) notFound();
+    return (int)$id;
+}
+function public_user(array $user): array
+{
+    return ['id'=>(int)$user['id'],'name'=>$user['name'],'email'=>$user['email'],
+            'login'=>$user['login'],'role'=>$user['role']];
+}
+function require_auth(): array
+{
+    if (empty($GLOBALS['current_user'])) json(['error'=>'Требуется авторизация'],401);
+    return $GLOBALS['current_user'];
+}
+function require_role(string ...$roles): array
+{
+    $user=require_auth();
+    if (!in_array($user['role'],$roles,true)) json(['error'=>'Недостаточно прав для этого действия'],403);
+    return $user;
+}

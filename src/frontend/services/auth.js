@@ -1,10 +1,13 @@
+import { api } from './api.js';
+
 export const auth = {
     save(token, user) {
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(user));
     },
 
-    logout() {
+    async logout() {
+        await api.logout();
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         location.hash = '#/login';
@@ -31,3 +34,4 @@ export const auth = {
         }
     },
 }
+
