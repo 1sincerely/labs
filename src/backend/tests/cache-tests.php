@@ -1,0 +1,65 @@
+<?php
+require dirname(__DIR__).'/bin/bootstrap.php';
+require BASE_PATH.'/bin/reset-db.php';
+use App\Core\Cache;
+$base = rtrim($argv[1] ?? 'http://127.0.0.1:8000', '/');
+$passed = 0; $failed = 0;
+function check(string $name, bool $ok): void {
+    global $passed, $failed;
+    $ok ? $passed++ : $failed++;
+    echo ($ok ? 'PASS: ' : 'FAIL: ').$name."\n";
+}
+function req(string $method, string $path, ?array $body = null, bool $off = false): array {
+    global $base, $token;
+    $headers = ['Content-Type: application/json'];
+    if (isset($token)) $headers[] = 'Authorization: Bearer '.$token;
+    if ($off) $headers[] = 'X-Cache-Mode: off';
+    $ctx = ['method'=>$method, 'header'=>implode("\r\n", $headers), 'ignore_errors'=>true];
+    if ($body !== null) $ctx['content'] = json_encode($body);
+    $raw = file_get_contents($base.$path, false, stream_context_create(['http'=>$ctx]));
+    preg_match('/ (\d{3}) /', $http_response_header[0] ?? '', $m);
+    $cache = '';
+    foreach ($http_response_header as $line) if (stripos($line, 'X-Cache:')===0) $cache=trim(substr($line,8));
+    return ['code'=>(int)($m[1]??0), 'cache'=>$cache, 'json'=>json_decode($raw,true)];
+}
+$token = req('POST','/api/auth/login',['email'=>'admin@example.test','password'=>'123456'])['json']['token'];
+check('Redis доступен', Cache::redis() !== null);
+Cache::clear();
+check('Меню: MISS', req('GET','/api/dishes')['cache']==='MISS');
+check('Меню: HIT', req('GET','/api/dishes')['cache']==='HIT');
+$ttl = Cache::redis()->ttl('dishes:all');
+check('TTL меню 300–345 секунд', $ttl>0 && $ttl<=345);
+check('Обход кеша', req('GET','/api/dishes',null,true)['cache']==='BYPASS');
+check('Карточка: MISS', req('GET','/api/orders/6')['cache']==='MISS');
+check('Карточка: HIT', req('GET','/api/orders/6')['cache']==='HIT');
+req('GET','/api/orders?limit=100'); req('GET','/api/stats');
+req('PATCH','/api/orders/6',['status'=>'ready']);
+$a=req('GET','/api/orders/6');
+check('PATCH обновляет карточку', $a['cache']==='MISS' && $a['json']['status']==='ready');
+check('PATCH сбрасывает списки', req('GET','/api/orders?limit=100')['cache']==='MISS');
+check('PATCH сбрасывает статистику', req('GET','/api/stats')['cache']==='MISS');
+check('Статистика: HIT', req('GET','/api/stats')['cache']==='HIT');
+$a=req('POST','/api/orders',['clientId'=>1,'items'=>[['dishId'=>1,'quantity'=>1]]]);
+$id=$a['json']['id'];
+check('POST сбрасывает списки', $a['code']===201 && req('GET','/api/orders?limit=100')['cache']==='MISS');
+check('POST сбрасывает статистику', req('GET','/api/stats')['cache']==='MISS');
+req('GET','/api/orders/'.$id);req('DELETE','/api/orders/'.$id);
+check('DELETE удаляет карточку', req('GET','/api/orders/'.$id)['code']===404);
+check('DELETE сбрасывает списки', req('GET','/api/orders?limit=100')['cache']==='MISS');
+check('DELETE сбрасывает статистику', req('GET','/api/stats')['cache']==='MISS');
+req('GET','/api/orders?status=new&limit=1');
+$b=req('GET','/api/orders?status=ready&limit=1');
+check('Статус входит в ключ', $b['cache']==='MISS' && $b['json'][0]['status']==='ready');
+check('Порядок параметров не меняет ключ', req('GET','/api/orders?limit=1&status=ready')['cache']==='HIT');
+check('Размер страницы входит в ключ', req('GET','/api/orders?status=ready&limit=2')['cache']==='MISS');
+check('Смещение входит в ключ', req('GET','/api/orders?status=ready&limit=1&offset=1')['cache']==='MISS');
+req('PATCH','/api/dishes/1',['name'=>'Новое название']);
+check('Изменение блюда обновляет меню', req('GET','/api/dishes')['cache']==='MISS');
+check('Изменение блюда сбрасывает карточки', req('GET','/api/orders/6')['cache']==='MISS');
+Cache::set('test:empty', [], 2);
+check('Пустой массив кешируется', Cache::get('test:empty')===[]);
+Cache::set('test:ttl', ['ok'=>true], 1); sleep(2);
+check('Истечение TTL', Cache::get('test:ttl')===null);
+Cache::delete('test:empty');
+echo "Итого: $passed PASS, $failed FAIL\n";
+exit($failed ? 1 : 0);

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\DishRepository;
+use App\Models\CachedDishRepository;
 use App\Models\OrderRepository;
+use App\Models\CachedOrderRepository;
 use App\Models\ClientRepository;
 
 final class OrderController
@@ -15,8 +17,8 @@ final class OrderController
 
     public function __construct()
     {
-        $this->orders = new OrderRepository();
-        $this->dishes = new DishRepository();
+        $this->orders = new CachedOrderRepository();
+        $this->dishes = new CachedDishRepository();
     }
 
     public function index(): void
@@ -35,6 +37,13 @@ final class OrderController
         if ($filters['sort'] === '') $filters['sort'] = '-id';
         if (!in_array($filters['sort'], ['id', '-id', 'createdAt', '-createdAt', 'status', '-status', 'total', '-total'], true)) {
             validationError(['sort' => 'Недопустимая сортировка']);
+        }
+        foreach (['limit' => [100, 1, 1000], 'offset' => [0, 0, 10000000]] as $key => [$default, $min, $max]) {
+            $value = $_GET[$key] ?? (string)$default;
+            if (!is_string($value) || !ctype_digit($value) || strlen($value) > 8 || (int)$value < $min || (int)$value > $max) {
+                validationError([$key => 'Недопустимый параметр страницы']);
+            }
+            $filters[$key] = (int)$value;
         }
         $orders = $this->orders->search($filters);
 

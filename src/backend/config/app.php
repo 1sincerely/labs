@@ -13,5 +13,11 @@ return [
         'password' => getenv('DB_PASSWORD') ?: '',
     ],
     'token_ttl' => 7200,
+    'cache' => [
+        'enabled' => getenv('CACHE_ENABLED') !== '0',
+        'host' => getenv('REDIS_HOST') ?: '127.0.0.1',
+        'port' => (int)(getenv('REDIS_PORT') ?: 6379),
+        'prefix' => getenv('REDIS_PREFIX') ?: 'restaurant:'.(getenv('DB_NAME') ?: 'restaurant_app').':',
+    ],
 ];
 

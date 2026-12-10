@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace App\Models;
-final class OrderRepository extends PgRepository
+class OrderRepository extends PgRepository
 {
     protected string $table='orders';
     protected array $columns=['client_id','waiter_id','status','comment','updated_at'];
@@ -24,6 +24,7 @@ final class OrderRepository extends PgRepository
         $allowed=['id'=>'o.id','createdAt'=>'o.created_at','status'=>'o.status','total'=>'total'];
         $sql=$this->selectSql().($where?' WHERE '.implode(' AND ',$where):'');
         $sql.=' ORDER BY '.($allowed[$name]??'o.id').($desc?' DESC':' ASC').',o.id DESC';
+        $sql .= ' LIMIT '.(int)($filters['limit'] ?? 100).' OFFSET '.(int)($filters['offset'] ?? 0);
         $s=$this->db()->prepare($sql);$s->execute($params);return $s->fetchAll();
     }
     public function find(int $id): ?array

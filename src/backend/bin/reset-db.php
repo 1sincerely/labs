@@ -18,5 +18,6 @@ try {
     $stmt=$pdo->prepare('UPDATE users SET password_hash=:hash');
     $stmt->execute(['hash'=>password_hash('123456',PASSWORD_DEFAULT)]);
     $pdo->exec('ALTER TABLE users ALTER COLUMN password_hash SET NOT NULL');
+    \App\Core\Cache::clear();
     echo "База подготовлена. Учебный пароль: 123456\n";
 } catch(\Throwable $e) {fwrite(STDERR,$e->getMessage()."\n");exit(1);}
