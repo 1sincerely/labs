@@ -1,0 +1,128 @@
+SET
+DROP INDEX
+DROP INDEX
+DROP INDEX
+ANALYZE
+ANALYZE
+Q1_BEFORE
+Limit  (cost=2084.49..2084.54 rows=20 width=18) (actual time=5.283..5.286 rows=20 loops=1)
+  Buffers: shared hit=834
+  ->  Sort  (cost=2084.49..2084.54 rows=20 width=18) (actual time=5.282..5.283 rows=20 loops=1)
+        Sort Key: created_at DESC, id DESC
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=834
+        ->  Seq Scan on orders  (cost=0.00..2084.06 rows=20 width=18) (actual time=0.008..5.268 rows=20 loops=1)
+              Filter: (client_id = 1042)
+              Rows Removed by Filter: 99985
+              Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=43
+Planning Time: 0.134 ms
+Execution Time: 5.300 ms
+CREATE INDEX
+Q1_AFTER
+Limit  (cost=75.96..76.01 rows=20 width=18) (actual time=0.043..0.046 rows=20 loops=1)
+  Buffers: shared hit=20 read=3
+  ->  Sort  (cost=75.96..76.01 rows=20 width=18) (actual time=0.043..0.044 rows=20 loops=1)
+        Sort Key: created_at DESC, id DESC
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=20 read=3
+        ->  Bitmap Heap Scan on orders  (cost=4.57..75.53 rows=20 width=18) (actual time=0.022..0.037 rows=20 loops=1)
+              Recheck Cond: (client_id = 1042)
+              Heap Blocks: exact=20
+              Buffers: shared hit=20 read=3
+              ->  Bitmap Index Scan on idx_orders_client_created  (cost=0.00..4.57 rows=20 width=0) (actual time=0.016..0.016 rows=20 loops=1)
+                    Index Cond: (client_id = 1042)
+                    Buffers: shared read=3
+Planning:
+  Buffers: shared hit=21 read=1
+Planning Time: 0.103 ms
+Execution Time: 0.056 ms
+Q2_BEFORE
+Limit  (cost=2362.24..2362.37 rows=50 width=12) (actual time=7.435..7.440 rows=50 loops=1)
+  Buffers: shared hit=834
+  ->  Sort  (cost=2362.24..2364.36 rows=848 width=12) (actual time=7.434..7.436 rows=50 loops=1)
+        Sort Key: created_at DESC, id DESC
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=834
+        ->  Seq Scan on orders  (cost=0.00..2334.07 rows=848 width=12) (actual time=0.008..7.278 rows=869 loops=1)
+              Filter: ((waiter_id = 1007) AND ((status)::text = 'cooking'::text))
+              Rows Removed by Filter: 99136
+              Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.081 ms
+Execution Time: 7.449 ms
+CREATE INDEX
+Q2_AFTER
+Limit  (cost=0.42..135.23 rows=50 width=12) (actual time=0.024..0.093 rows=50 loops=1)
+  Buffers: shared hit=48 read=4
+  ->  Index Only Scan using idx_orders_waiter_status_created on orders  (cost=0.42..2286.84 rows=848 width=12) (actual time=0.023..0.088 rows=50 loops=1)
+        Index Cond: ((waiter_id = 1007) AND (status = 'cooking'::text))
+        Heap Fetches: 50
+        Buffers: shared hit=48 read=4
+Planning:
+  Buffers: shared hit=24 read=1
+Planning Time: 0.131 ms
+Execution Time: 0.105 ms
+Q3_BEFORE
+Limit  (cost=0.71..5509.11 rows=100 width=19) (actual time=0.010..7.828 rows=100 loops=1)
+  Buffers: shared hit=1481
+  ->  Nested Loop  (cost=0.71..8263.30 rows=150 width=19) (actual time=0.009..7.818 rows=100 loops=1)
+        Buffers: shared hit=1481
+        ->  Index Scan using pk_order_items on order_items i  (cost=0.42..7192.80 rows=150 width=13) (actual time=0.005..7.549 rows=100 loops=1)
+              Index Cond: (dish_id = 6)
+              Buffers: shared hit=1181
+        ->  Index Scan using orders_pkey on orders o  (cost=0.29..7.14 rows=1 width=10) (actual time=0.002..0.002 rows=1 loops=100)
+              Index Cond: (id = i.order_id)
+              Buffers: shared hit=300
+Planning:
+  Buffers: shared hit=45
+Planning Time: 0.255 ms
+Execution Time: 7.844 ms
+CREATE INDEX
+Q3_AFTER
+Limit  (cost=1543.56..1543.81 rows=100 width=19) (actual time=0.481..0.492 rows=100 loops=1)
+  Buffers: shared hit=404 read=3
+  ->  Sort  (cost=1543.56..1543.93 rows=150 width=19) (actual time=0.480..0.484 rows=100 loops=1)
+        Sort Key: o.id
+        Sort Method: quicksort  Memory: 32kB
+        Buffers: shared hit=404 read=3
+        ->  Nested Loop  (cost=5.88..1538.14 rows=150 width=19) (actual time=0.049..0.462 rows=101 loops=1)
+              Buffers: shared hit=404 read=3
+              ->  Bitmap Heap Scan on order_items i  (cost=5.58..467.64 rows=150 width=13) (actual time=0.043..0.148 rows=101 loops=1)
+                    Recheck Cond: (dish_id = 6)
+                    Heap Blocks: exact=101
+                    Buffers: shared hit=101 read=3
+                    ->  Bitmap Index Scan on idx_items_dish  (cost=0.00..5.55 rows=150 width=0) (actual time=0.030..0.030 rows=101 loops=1)
+                          Index Cond: (dish_id = 6)
+                          Buffers: shared read=3
+              ->  Index Scan using orders_pkey on orders o  (cost=0.29..7.14 rows=1 width=10) (actual time=0.003..0.003 rows=1 loops=101)
+                    Index Cond: (id = i.order_id)
+                    Buffers: shared hit=303
+Planning:
+  Buffers: shared hit=32 read=1
+Planning Time: 0.420 ms
+Execution Time: 0.511 ms
+Q4_FULL_SCAN
+Seq Scan on orders  (cost=0.00..1834.05 rows=100005 width=35) (actual time=0.005..6.899 rows=100005 loops=1)
+  Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=10
+Planning Time: 0.036 ms
+Execution Time: 10.661 ms
+Q5_AGGREGATION
+HashAggregate  (cost=2334.07..2334.12 rows=5 width=14) (actual time=21.879..21.881 rows=5 loops=1)
+  Group Key: status
+  Batches: 1  Memory Usage: 24kB
+  Buffers: shared hit=834
+  ->  Seq Scan on orders  (cost=0.00..1834.05 rows=100005 width=6) (actual time=0.149..7.121 rows=100005 loops=1)
+        Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.056 ms
+Execution Time: 21.901 ms
+
+psql:/workspace/scratch/d7eb52537964/lab8/sql/06_optimization.sql:3: NOTICE:  index "idx_orders_client_created" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/06_optimization.sql:4: NOTICE:  index "idx_orders_waiter_status_created" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/06_optimization.sql:5: NOTICE:  index "idx_items_dish" does not exist, skipping

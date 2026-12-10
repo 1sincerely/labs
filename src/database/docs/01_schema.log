@@ -1,0 +1,23 @@
+BEGIN
+CREATE SCHEMA
+SET
+DROP VIEW
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE VIEW
+COMMIT
+
+psql:/workspace/scratch/d7eb52537964/lab8/sql/01_schema.sql:6: NOTICE:  view "order_totals" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/01_schema.sql:7: NOTICE:  table "order_items" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/01_schema.sql:7: NOTICE:  table "orders" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/01_schema.sql:7: NOTICE:  table "user_profiles" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/01_schema.sql:7: NOTICE:  table "dishes" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/01_schema.sql:7: NOTICE:  table "categories" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/01_schema.sql:7: NOTICE:  table "users" does not exist, skipping
+psql:/workspace/scratch/d7eb52537964/lab8/sql/01_schema.sql:7: NOTICE:  table "clients" does not exist, skipping

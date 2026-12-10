@@ -1,0 +1,22 @@
+Limit  (cost=1543.56..1543.81 rows=100 width=19) (actual time=0.481..0.492 rows=100 loops=1)
+  Buffers: shared hit=404 read=3
+  ->  Sort  (cost=1543.56..1543.93 rows=150 width=19) (actual time=0.480..0.484 rows=100 loops=1)
+        Sort Key: o.id
+        Sort Method: quicksort  Memory: 32kB
+        Buffers: shared hit=404 read=3
+        ->  Nested Loop  (cost=5.88..1538.14 rows=150 width=19) (actual time=0.049..0.462 rows=101 loops=1)
+              Buffers: shared hit=404 read=3
+              ->  Bitmap Heap Scan on order_items i  (cost=5.58..467.64 rows=150 width=13) (actual time=0.043..0.148 rows=101 loops=1)
+                    Recheck Cond: (dish_id = 6)
+                    Heap Blocks: exact=101
+                    Buffers: shared hit=101 read=3
+                    ->  Bitmap Index Scan on idx_items_dish  (cost=0.00..5.55 rows=150 width=0) (actual time=0.030..0.030 rows=101 loops=1)
+                          Index Cond: (dish_id = 6)
+                          Buffers: shared read=3
+              ->  Index Scan using orders_pkey on orders o  (cost=0.29..7.14 rows=1 width=10) (actual time=0.003..0.003 rows=1 loops=101)
+                    Index Cond: (id = i.order_id)
+                    Buffers: shared hit=303
+Planning:
+  Buffers: shared hit=32 read=1
+Planning Time: 0.420 ms
+Execution Time: 0.511 ms
