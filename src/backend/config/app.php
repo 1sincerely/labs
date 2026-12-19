@@ -13,6 +13,10 @@ return [
         'password' => getenv('DB_PASSWORD') ?: '',
     ],
     'token_ttl' => 7200,
+    'search' => [
+        'url' => getenv('OPENSEARCH_URL') ?: 'http://127.0.0.1:'.(getenv('OPENSEARCH_PORT') ?: '9200'),
+        'alias' => getenv('SEARCH_ALIAS') ?: 'restaurant_dishes',
+    ],
     'queue' => [
         'max_attempts' => 3,
         'retry_delay' => 2,

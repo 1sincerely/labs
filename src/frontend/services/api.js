@@ -45,6 +45,12 @@ export class ApiError extends Error {
 }
 
 export const api = {
+    getCategories() {
+        return request('GET', '/api/categories');
+    },
+    searchMenu(params) {
+        return request('GET', '/api/search?' + params.toString());
+    },
     me() {
         return request('GET', '/api/auth/me');
     },

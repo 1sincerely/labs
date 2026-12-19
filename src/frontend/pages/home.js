@@ -1,6 +1,7 @@
 import { escapeHtml } from '../services/ui.js';
 import { api } from '../services/api.js';
 import { auth } from '../services/auth.js';
+import { mountDishSearch } from './dish-search.js';
 
 export async function renderHome() {
     const role = auth.getRole();
@@ -63,6 +64,9 @@ export async function renderHome() {
                 </table>
             </div>
         `;
+        const searchRoot = document.createElement('section');
+        content.append(searchRoot);
+        await mountDishSearch(searchRoot);
     } catch (err) {
         if (content.isConnected) content.innerHTML =
             `<div class="loading">Ошибка: ${escapeHtml(err.message)}</div>`;

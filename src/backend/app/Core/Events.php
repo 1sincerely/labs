@@ -7,7 +7,7 @@ final class Events
         'login'=>'auth', 'logout'=>'auth', 'login_failed'=>'auth',
         'order_created'=>'data', 'order_updated'=>'data', 'order_deleted'=>'data',
         'dish_created'=>'data', 'dish_updated'=>'data', 'dish_deleted'=>'data',
-        'server_error'=>'system', 'report_downloaded'=>'data',
+        'server_error'=>'system', 'report_downloaded'=>'data', 'search'=>'search', 'category_updated'=>'data',
     ];
     public static function clean(array $details, int $depth = 0): array
     {

@@ -11,7 +11,7 @@ try {
     $pdo=\App\Core\Database::connection();
     // auth_tokens зависит от users, поэтому удаляется перед исходной схемой ЛР8.
     $pdo->exec('DROP TABLE IF EXISTS restaurant_lab8.events,restaurant_lab8.notifications,restaurant_lab8.report_requests,restaurant_lab8.auth_tokens');
-    foreach(['01_schema.sql','02_seed.sql','09_auth.sql','11_async.sql','12_events.sql'] as $file) {
+    foreach(['01_schema.sql','02_seed.sql','09_auth.sql','11_async.sql','12_events.sql','13_search.sql'] as $file) {
         $sql=file_get_contents(BASE_PATH.'/../database/sql/'.$file);$pdo->exec($sql);
         echo "Выполнен $file\n";
     }
@@ -24,5 +24,7 @@ try {
     foreach (glob(BASE_PATH.'/storage/reports/*') ?: [] as $file) {
         if (is_file($file) && in_array(pathinfo($file, PATHINFO_EXTENSION), ['csv','tmp'], true)) unlink($file);
     }
+    try { \App\Core\Search::reindexAll(); }
+    catch (\Throwable $e) { fwrite(STDERR, 'Индекс поиска не обновлён: '.$e->getMessage()."\n"); }
     echo "База подготовлена. Учебный пароль: 123456\n";
 } catch(\Throwable $e) {fwrite(STDERR,$e->getMessage()."\n");exit(1);}
