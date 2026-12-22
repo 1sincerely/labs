@@ -29,3 +29,10 @@ $router->post('/api/reports', [\App\Controllers\AsyncController::class, 'createR
 $router->get('/api/reports/{id}', [\App\Controllers\AsyncController::class, 'showReport']);
 $router->get('/api/reports/{id}/download', [\App\Controllers\AsyncController::class, 'downloadReport']);
 $router->get('/api/queue/stats', [\App\Controllers\AsyncController::class, 'queueStats']);
+
+$router->get('/api/events', [\App\Controllers\EventController::class, 'index']);
+$router->get('/api/debug/error', [\App\Controllers\EventController::class, 'debugError']);
+
+$router->get('/api/search', [\App\Controllers\SearchController::class, 'index']);
+$router->get('/api/categories', [\App\Controllers\CategoryController::class, 'index']);
+$router->patch('/api/categories/{id}', [\App\Controllers\CategoryController::class, 'update']);
