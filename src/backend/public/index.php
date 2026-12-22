@@ -7,6 +7,8 @@ define('APP_PATH', BASE_PATH . '/app');
 
 require APP_PATH . '/autoload.php';
 require APP_PATH . '/helpers.php';
+$GLOBALS['request_id']=bin2hex(random_bytes(8));
+header('X-Request-Id: '.$GLOBALS['request_id']);
 
 $path=rtrim(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)?:'/','/')?:'/';
 // Клиент и API обслуживаются с одного origin. Исходники frontend остаются в src/frontend.
@@ -42,12 +44,14 @@ try {
     }
     $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
 } catch (\App\Core\DatabaseUnavailable $e) {
+    \App\Core\Events::serverError($e);
     json(['error'=>'База данных недоступна'],503);
 } catch (\PDOException $e) {
     error_log($e->getMessage());
     // Дополнительное задание: нарушения UNIQUE, FK и RESTRICT возвращают 409.
     if(in_array((string)$e->getCode(),['23505','23503','23001'],true)) json(['error'=>'Операция нарушает связи или уникальность данных'],409);
+    \App\Core\Events::serverError($e);
     json(['error'=>'Ошибка сервера, попробуйте позже'],500);
 } catch (\Throwable $e) {
-    error_log($e->getMessage());json(['error'=>'Ошибка сервера, попробуйте позже'],500);
+    error_log($e->getMessage());\App\Core\Events::serverError($e);json(['error'=>'Ошибка сервера, попробуйте позже'],500);
 }

@@ -1,6 +1,6 @@
 <?php
 namespace App\Models;
-final class DishRepository extends PgRepository
+class DishRepository extends PgRepository
 {
     protected string $table='dishes';
     protected array $columns=['name','description','price','category_id','available'];

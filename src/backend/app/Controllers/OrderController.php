@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\DishRepository;
+use App\Models\CachedDishRepository;
 use App\Models\OrderRepository;
+use App\Models\CachedOrderRepository;
 use App\Models\ClientRepository;
+use App\Jobs\Jobs;
+use App\Core\Events;
 
 final class OrderController
 {
@@ -15,8 +19,8 @@ final class OrderController
 
     public function __construct()
     {
-        $this->orders = new OrderRepository();
-        $this->dishes = new DishRepository();
+        $this->orders = new CachedOrderRepository();
+        $this->dishes = new CachedDishRepository();
     }
 
     public function index(): void
@@ -35,6 +39,13 @@ final class OrderController
         if ($filters['sort'] === '') $filters['sort'] = '-id';
         if (!in_array($filters['sort'], ['id', '-id', 'createdAt', '-createdAt', 'status', '-status', 'total', '-total'], true)) {
             validationError(['sort' => 'Недопустимая сортировка']);
+        }
+        foreach (['limit' => [100, 1, 1000], 'offset' => [0, 0, 10000000]] as $key => [$default, $min, $max]) {
+            $value = $_GET[$key] ?? (string)$default;
+            if (!is_string($value) || !ctype_digit($value) || strlen($value) > 8 || (int)$value < $min || (int)$value > $max) {
+                validationError([$key => 'Недопустимый параметр страницы']);
+            }
+            $filters[$key] = (int)$value;
         }
         $orders = $this->orders->search($filters);
 
@@ -112,6 +123,9 @@ final class OrderController
             'comment' => $comment,
         ], $items);
 
+        Events::log('order_created','Создан заказ №'.$order['id'],[
+            'client_id'=>$order['client_id'], 'items_count'=>count($items),
+        ],['entity_type'=>'order','entity_id'=>$order['id']]);
         header('Location: /api/orders/' . $order['id']);
         json($this->format($order), 201);
     }
@@ -130,8 +144,20 @@ final class OrderController
         if (!is_string($data['status'] ?? null) || !in_array($data['status'], $allowed, true)) {
             validationError(['status' => 'Недопустимый статус']);
         }
+        $oldStatus = $order['status'];
         $order['status'] = $data['status'];
         $this->orders->save($order);
+        if ($oldStatus !== $order['status']) {
+            Events::log('order_updated','Изменён заказ №'.$id,[
+                'changed'=>['status'], 'status'=>[$oldStatus,$order['status']],
+            ],['entity_type'=>'order','entity_id'=>(int)$id]);
+            $job = Jobs::make('notification', [
+                'order_id'=>(int)$id, 'actor_id'=>require_auth()['id'],
+                'old_status'=>$oldStatus, 'new_status'=>$order['status'],
+            ]);
+            $jobId = Jobs::dispatch($job);
+            if ($jobId !== null) header('X-Job-Id: '.$jobId);
+        }
         json($this->format($this->orders->find((int) $id)));
     }
 
@@ -144,6 +170,7 @@ final class OrderController
         }
 
         $this->orders->delete((int) $id);
+        Events::log('order_deleted','Удалён заказ №'.$id,['status'=>$order['status']],['entity_type'=>'order','entity_id'=>(int)$id]);
         http_response_code(204);
         exit;
     }

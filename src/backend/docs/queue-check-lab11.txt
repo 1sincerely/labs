@@ -1,0 +1,4 @@
+{"waiting":1,"processing":0,"delayed":0,"dead":0,"oldest_seconds":0}
+{"waiting":0,"processing":1,"delayed":0,"dead":0,"oldest_seconds":null}
+{"waiting":0,"processing":0,"delayed":0,"dead":0,"oldest_seconds":null}
+Очередь работает.

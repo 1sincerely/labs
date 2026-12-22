@@ -373,3 +373,11 @@ tbody tr:hover { background: var(--bg); }
 }
 
 .field-error { color: #a12626; font-size: 13px; margin-top: 6px; }
+
+.dish-search-form { display:flex; flex-wrap:wrap; gap:8px; }
+.dish-search-form input { flex:2; min-width:200px; }
+.dish-search-form select { flex:1; min-width:130px; }
+.search-result { border:1px solid #ddd; border-radius:8px; padding:14px; margin:10px 0; }
+.search-result > span { float:right; }
+.search-result p { margin:8px 0; }
+.search-result mark { background:#fff0a8; color:inherit; }

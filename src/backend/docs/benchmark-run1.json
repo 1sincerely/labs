@@ -1,0 +1,169 @@
+{
+    "orders": 100005,
+    "requests": 30,
+    "concurrency": 4,
+    "php": "8.4.28",
+    "rows": [
+        {
+            "scenario": "Меню",
+            "path": "\/api\/dishes",
+            "cold_ms": 5.071,
+            "cold_status": "MISS",
+            "off": {
+                "mean_ms": 4.4072,
+                "p95_ms": 5.5649999999999995,
+                "rps": 374.44812431258345,
+                "statuses": [
+                    "BYPASS"
+                ]
+            },
+            "warm": {
+                "mean_ms": 3.9455666666666662,
+                "p95_ms": 4.428999999999999,
+                "rps": 251.54430806671655,
+                "statuses": [
+                    "HIT"
+                ]
+            },
+            "speedup": 1.117000515346338
+        },
+        {
+            "scenario": "Карточка заказа",
+            "path": "\/api\/orders\/6",
+            "cold_ms": 5.176,
+            "cold_status": "MISS",
+            "off": {
+                "mean_ms": 5.571933333333332,
+                "p95_ms": 7.3740000000000006,
+                "rps": 234.12954809329187,
+                "statuses": [
+                    "BYPASS"
+                ]
+            },
+            "warm": {
+                "mean_ms": 3.884133333333334,
+                "p95_ms": 4.362,
+                "rps": 247.2659229940725,
+                "statuses": [
+                    "HIT"
+                ]
+            },
+            "speedup": 1.4345370910713666
+        },
+        {
+            "scenario": "Последние 100",
+            "path": "\/api\/orders?limit=100",
+            "cold_ms": 6.064,
+            "cold_status": "MISS",
+            "off": {
+                "mean_ms": 5.799199999999999,
+                "p95_ms": 6.92,
+                "rps": 249.330740193903,
+                "statuses": [
+                    "BYPASS"
+                ]
+            },
+            "warm": {
+                "mean_ms": 4.5729999999999995,
+                "p95_ms": 5.109,
+                "rps": 346.102320836413,
+                "statuses": [
+                    "HIT"
+                ]
+            },
+            "speedup": 1.2681390771922152
+        },
+        {
+            "scenario": "Поиск по клиенту",
+            "path": "\/api\/orders?q=%D0%98%D0%B2%D0%B0%D0%BD&limit=100",
+            "cold_ms": 52.257,
+            "cold_status": "MISS",
+            "off": {
+                "mean_ms": 58.515833333333326,
+                "p95_ms": 71.847,
+                "rps": 23.011695276078267,
+                "statuses": [
+                    "BYPASS"
+                ]
+            },
+            "warm": {
+                "mean_ms": 4.674066666666667,
+                "p95_ms": 5.551,
+                "rps": 307.15646300404836,
+                "statuses": [
+                    "HIT"
+                ]
+            },
+            "speedup": 12.519255181070017
+        },
+        {
+            "scenario": "Статистика",
+            "path": "\/api\/stats",
+            "cold_ms": 22.026,
+            "cold_status": "MISS",
+            "off": {
+                "mean_ms": 23.026600000000006,
+                "p95_ms": 31.112000000000002,
+                "rps": 53.22381282493625,
+                "statuses": [
+                    "BYPASS"
+                ]
+            },
+            "warm": {
+                "mean_ms": 5.3594,
+                "p95_ms": 7.6080000000000005,
+                "rps": 325.62007396525104,
+                "statuses": [
+                    "HIT"
+                ]
+            },
+            "speedup": 4.29648841288204
+        },
+        {
+            "scenario": "Готовые заказы",
+            "path": "\/api\/orders?status=ready&limit=100",
+            "cold_ms": 5.84,
+            "cold_status": "MISS",
+            "off": {
+                "mean_ms": 6.856999999999999,
+                "p95_ms": 10.315,
+                "rps": 232.10049313850212,
+                "statuses": [
+                    "BYPASS"
+                ]
+            },
+            "warm": {
+                "mean_ms": 4.609366666666667,
+                "p95_ms": 5.6,
+                "rps": 258.9877713312364,
+                "statuses": [
+                    "HIT"
+                ]
+            },
+            "speedup": 1.4876230284710117
+        },
+        {
+            "scenario": "Заказы по сумме",
+            "path": "\/api\/orders?sort=-total&limit=100",
+            "cold_ms": 493.82300000000004,
+            "cold_status": "MISS",
+            "off": {
+                "mean_ms": 476.35056666666674,
+                "p95_ms": 518.938,
+                "rps": 3.4247979669925277,
+                "statuses": [
+                    "BYPASS"
+                ]
+            },
+            "warm": {
+                "mean_ms": 4.366966666666666,
+                "p95_ms": 5.148,
+                "rps": 316.3034134589275,
+                "statuses": [
+                    "HIT"
+                ]
+            },
+            "speedup": 109.08042195574352
+        }
+    ]
+}

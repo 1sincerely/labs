@@ -1,0 +1,35 @@
+{
+    "php": "8.4.28",
+    "notification_delay": 2,
+    "report_delay": 1,
+    "rows": [
+        {
+            "operation": "notification",
+            "mode": "sync",
+            "requests": 5,
+            "response_mean_ms": 2011.2252652,
+            "completion_mean_ms": 2011.8391823999998
+        },
+        {
+            "operation": "notification",
+            "mode": "async",
+            "requests": 5,
+            "response_mean_ms": 9.2683276,
+            "completion_mean_ms": 2024.0821902000002
+        },
+        {
+            "operation": "report",
+            "mode": "sync",
+            "requests": 5,
+            "response_mean_ms": 1010.2119376,
+            "completion_mean_ms": 1019.5930956
+        },
+        {
+            "operation": "report",
+            "mode": "async",
+            "requests": 5,
+            "response_mean_ms": 6.189283,
+            "completion_mean_ms": 1027.6436774
+        }
+    ]
+}
