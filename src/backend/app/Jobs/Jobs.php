@@ -25,7 +25,7 @@ final class Jobs
     }
     public static function run(array $job): void
     {
-        $handlers = ['notification'=>NotificationJob::class, 'report'=>ReportJob::class, 'demo'=>DemoJob::class];
+        $handlers = ['notification'=>NotificationJob::class, 'report'=>ReportJob::class, 'demo'=>DemoJob::class, 'search_index'=>SearchIndexJob::class];
         $handler = $handlers[$job['type']] ?? throw new \RuntimeException('Неизвестный тип задачи');
         (new $handler())->handle($job['payload'], $job['id'], (int)$job['attempts'] + 1);
     }

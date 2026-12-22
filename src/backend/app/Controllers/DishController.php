@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Models\DishRepository;
 use App\Core\Events;
+use App\Jobs\Jobs;
 use App\Models\CachedDishRepository;
 use App\Models\OrderRepository;
 use App\Models\CachedOrderRepository;
@@ -93,6 +94,7 @@ final class DishController
         Events::log('dish_created','Создано блюдо №'.$dish['id'],[
             'name'=>$dish['name'], 'category_id'=>$dish['category_id'],
         ],['entity_type'=>'dish','entity_id'=>$dish['id']]);
+        Jobs::dispatch(Jobs::make('search_index',['dish_id'=>(int)$dish['id']]));
         header('Location: /api/dishes/' . $dish['id']);
         json($this->format($dish), 201);
     }
@@ -146,6 +148,7 @@ final class DishController
         }
 
         $this->dishes->save($dish);
+        Jobs::dispatch(Jobs::make('search_index',['dish_id'=>(int)$id]));
         $changed=[];
         foreach (['name','description','price','category_id','available'] as $field) {
             if ($before[$field] != $dish[$field]) $changed[]=$field;
@@ -167,6 +170,7 @@ final class DishController
             json(['error' => 'Нельзя удалить блюдо: есть связанные заказы'], 409);
         }
         $this->dishes->delete((int) $id);
+        Jobs::dispatch(Jobs::make('search_index',['dish_id'=>(int)$id]));
         Events::log('dish_deleted','Удалено блюдо №'.$id,['name'=>$dish['name']],['entity_type'=>'dish','entity_id'=>(int)$id]);
         http_response_code(204);
         exit;

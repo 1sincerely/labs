@@ -21,7 +21,7 @@ final class EventController
             if (!is_string($input[$key])) validationError([$key=>'Ожидается строка']);
             $value=$input[$key];
             if ($key==='type' && !isset(Events::TYPES[$value])) validationError([$key=>'Неизвестный тип события']);
-            if ($key==='category' && !in_array($value,['auth','data','system'],true)) validationError([$key=>'Неизвестная категория']);
+            if ($key==='category' && !in_array($value,['auth','data','system','search'],true)) validationError([$key=>'Неизвестная категория']);
             if ($key==='sort' && !in_array($value,['time','-time'],true)) validationError([$key=>'Допустимы time и -time']);
             if ($key==='request_id' && !preg_match('/^[a-f0-9]{16}$/D',$value)) validationError([$key=>'Неверный номер запроса']);
             if (in_array($key,['user_id','limit','offset'],true)) {
