@@ -66,3 +66,4 @@ try {
 } catch(Throwable $e) {if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 echo "Добавлено учебных событий: $count\n";
 echo 'Всего событий: '.$pdo->query('SELECT COUNT(*) FROM events')->fetchColumn()."\n";
+\App\Core\Events::scheduleExport();

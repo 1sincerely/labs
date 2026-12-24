@@ -38,11 +38,24 @@ final class Events
                 'ip'=>$ip !== null && filter_var($ip,FILTER_VALIDATE_IP) ? $ip : null,
                 'request_id'=>$requestId,
             ]);
+            self::scheduleExport();
             return true;
         } catch (\Throwable $e) {
             error_log('Журнал событий: не удалось записать событие ['.get_class($e).']');
             return false;
         }
+    }
+
+    public static function scheduleExport(): void
+    {
+        if(!config('clickhouse')['enabled'])return;
+        try {
+            $redis=Queue::redis();
+            if($redis->set('export:scheduled','1',['nx','ex'=>60])){
+                try {Queue::push(\App\Jobs\Jobs::make('events_export',[]));}
+                catch(\Throwable $e){$redis->del('export:scheduled');throw $e;}
+            }
+        } catch(\Throwable $e){error_log('Выгрузка не поставлена в очередь: '.$e->getMessage());}
     }
     public static function serverError(\Throwable $error): void
     {

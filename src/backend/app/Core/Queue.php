@@ -89,5 +89,6 @@ LUA;
     {
         self::redis()->del(self::key($queue), self::key($queue, ':processing'),
             self::key($queue, ':delayed'), self::key($queue, ':dead'));
+        if($queue==='default')self::redis()->del('export:scheduled');
     }
 }
