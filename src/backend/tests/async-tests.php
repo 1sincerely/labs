@@ -39,6 +39,9 @@ function finish(array $worker): int {
     echo stream_get_contents($pipes[2]);fclose($pipes[2]);
     return proc_close($proc);
 }
+function queued(string $type): int {
+    return count(array_filter(Queue::redis()->lRange(Queue::key('default'),0,-1),fn($raw)=>(json_decode($raw,true)['type']??'')===$type));
+}
 function waiting(callable $condition, float $timeout = 5): bool {
     $deadline=microtime(true)+$timeout;
     do {if($condition())return true;usleep(20000);}while(microtime(true)<$deadline);
@@ -61,11 +64,11 @@ Queue::clear();
 $change=req('PATCH','/api/orders/6',['status'=>'ready'],$waiter);
 $jobId=$change['headers']['x-job-id']??'';
 check('Смена статуса возвращает X-Job-Id',$change['code']===200 && preg_match('/^[a-f0-9]{16}$/D',$jobId)===1);
-check('Остановленный воркер: задача ждёт',Queue::stats()['waiting']===1);
+check('Остановленный воркер: задача ждёт',queued('notification')===1);
 check('До воркера уведомления нет',(int)$pdo->query('SELECT COUNT(*) FROM notifications')->fetchColumn()===0);
 $same=req('PATCH','/api/orders/6',['status'=>'ready'],$waiter);
-check('Повтор того же статуса не ставит задачу',!isset($same['headers']['x-job-id']) && Queue::stats()['waiting']===1);
-check('Некорректный статус не ставит задачу',req('PATCH','/api/orders/6',['status'=>'bad'],$waiter)['code']===422 && Queue::stats()['waiting']===1);
+check('Повтор того же статуса не ставит задачу',!isset($same['headers']['x-job-id']) && queued('notification')===1);
+check('Некорректный статус не ставит задачу',req('PATCH','/api/orders/6',['status'=>'bad'],$waiter)['code']===422 && queued('notification')===1);
 check('Воркер успешно завершает задачу',finish(worker())===0);
 $notifications=req('GET','/api/notifications',null,$admin);
 check('Администратор получил уведомление',count($notifications['json'])===1);
@@ -76,7 +79,7 @@ Jobs::run($replay);
 check('Повтор NotificationJob не создаёт дубликат',(int)$pdo->query('SELECT COUNT(*) FROM notifications')->fetchColumn()===1);
 req('PATCH','/api/orders/6',['status'=>'paid'],$admin,true);
 check('Автор-администратор не получает своё уведомление',(int)$pdo->query('SELECT COUNT(*) FROM notifications')->fetchColumn()===1);
-check('Sync не ставит задачу в очередь',Queue::stats()['waiting']===0);
+check('Sync не ставит задачу в очередь',queued('notification')===0);
 $report=req('POST','/api/reports',(object)[],$waiter);
 $id=$report['json']['id']??0;$reportJob=$report['headers']['x-job-id']??'';
 check('POST отчёта: 202 queued',$report['code']===202 && $report['json']['status']==='queued');

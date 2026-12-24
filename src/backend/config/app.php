@@ -17,6 +17,14 @@ return [
         'url' => getenv('OPENSEARCH_URL') ?: 'http://127.0.0.1:'.(getenv('OPENSEARCH_PORT') ?: '9200'),
         'alias' => getenv('SEARCH_ALIAS') ?: 'restaurant_dishes',
     ],
+    'clickhouse' => [
+        'enabled' => getenv('CLICKHOUSE_ENABLED') !== '0',
+        'url' => getenv('CLICKHOUSE_URL') ?: 'http://127.0.0.1:'.(getenv('CLICKHOUSE_PORT') ?: '8123'),
+        'database' => getenv('CLICKHOUSE_DB') ?: 'analytics',
+        'user' => getenv('CLICKHOUSE_USER') ?: 'app',
+        'password' => getenv('CLICKHOUSE_PASSWORD') ?: 'secret',
+        'export_batch' => (int)(getenv('CLICKHOUSE_BATCH') ?: 5000),
+    ],
     'queue' => [
         'max_attempts' => 3,
         'retry_delay' => 2,
