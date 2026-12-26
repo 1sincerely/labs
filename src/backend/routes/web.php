@@ -36,3 +36,12 @@ $router->get('/api/debug/error', [\App\Controllers\EventController::class, 'debu
 $router->get('/api/search', [\App\Controllers\SearchController::class, 'index']);
 $router->get('/api/categories', [\App\Controllers\CategoryController::class, 'index']);
 $router->patch('/api/categories/{id}', [\App\Controllers\CategoryController::class, 'update']);
+
+$router->get('/api/ai/status', [\App\Controllers\AiController::class, 'status']);
+$router->post('/api/orders/{id}/ai/summary', [\App\Controllers\AiController::class, 'summary']);
+$router->post('/api/orders/{id}/ai/classify', [\App\Controllers\AiController::class, 'classify']);
+$router->post('/api/ai/describe', [\App\Controllers\AiController::class, 'describe']);
+$router->post('/api/ai/ask', [\App\Controllers\AiController::class, 'ask']);
+$router->post('/api/dishes/{id}/ai/translate', [\App\Controllers\AiController::class, 'translate']);
+$router->post('/api/categories/{id}/ai/summary', [\App\Controllers\AiController::class, 'createCategorySummary']);
+$router->get('/api/ai/jobs/{id}', [\App\Controllers\AiController::class, 'job']);

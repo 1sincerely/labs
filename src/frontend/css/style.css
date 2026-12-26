@@ -381,3 +381,7 @@ tbody tr:hover { background: var(--bg); }
 .search-result > span { float:right; }
 .search-result p { margin:8px 0; }
 .search-result mark { background:#fff0a8; color:inherit; }
+
+.ai-ask, .ai-category { display:flex; gap:8px; margin:12px 0; }
+.ai-ask input, .ai-category select { flex:1; min-width:0; }
+.ai-output { padding:12px 0; }

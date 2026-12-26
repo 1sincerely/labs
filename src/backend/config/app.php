@@ -14,6 +14,7 @@ return [
     ],
     'token_ttl' => 7200,
     'search' => [
+        'enabled' => getenv('SEARCH_ENABLED') !== '0',
         'url' => getenv('OPENSEARCH_URL') ?: 'http://127.0.0.1:'.(getenv('OPENSEARCH_PORT') ?: '9200'),
         'alias' => getenv('SEARCH_ALIAS') ?: 'restaurant_dishes',
     ],
@@ -24,6 +25,20 @@ return [
         'user' => getenv('CLICKHOUSE_USER') ?: 'app',
         'password' => getenv('CLICKHOUSE_PASSWORD') ?: 'secret',
         'export_batch' => (int)(getenv('CLICKHOUSE_BATCH') ?: 5000),
+    ],
+    'ai' => [
+        'mode' => getenv('AI_MODE') ?: 'mock',
+        'openai_url' => getenv('OPENAI_BASE_URL') ?: 'https://api.openai.com/v1',
+        'openai_model' => getenv('OPENAI_MODEL') ?: '',
+        'openai_key' => getenv('OPENAI_API_KEY') ?: '',
+        'anthropic_url' => getenv('ANTHROPIC_BASE_URL') ?: 'https://api.anthropic.com/v1',
+        'anthropic_model' => getenv('ANTHROPIC_MODEL') ?: '',
+        'anthropic_key' => getenv('ANTHROPIC_API_KEY') ?: '',
+        'timeout' => (float)(getenv('AI_TIMEOUT') ?: 20),
+        'attempts' => 3,
+        'backoff' => (float)(getenv('AI_BACKOFF') !== false ? getenv('AI_BACKOFF') : 0.5),
+        'ttl' => 300,
+        'limit' => (int)(getenv('AI_LIMIT') ?: 20),
     ],
     'queue' => [
         'max_attempts' => 3,
