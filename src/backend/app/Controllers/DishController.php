@@ -24,8 +24,14 @@ final class DishController
 
     public function index(): void
     {
-        $dishes = $this->dishes->all();
-        json(array_map([$this, 'format'], $dishes));
+        $filters=['limit'=>50,'offset'=>0,'q'=>''];
+        foreach(['limit'=>[1,100],'offset'=>[0,1000000],'category_id'=>[1,2147483647]] as $key=>[$min,$max]){
+            if(!isset($_GET[$key]))continue;$v=$_GET[$key];
+            if(!is_string($v)||!ctype_digit($v)||strlen($v)>10||(int)$v<$min||(int)$v>$max)validationError([$key=>'Недопустимое число']);$filters[$key]=(int)$v;
+        }
+        if(isset($_GET['q'])){if(!is_string($_GET['q'])||mb_strlen($_GET['q'])>200)validationError(['q'=>'Строка до 200 символов']);$filters['q']=trim($_GET['q']);}
+        $page=$this->dishes->page($filters);header('X-Total-Count: '.$page['total']);
+        json(array_map([$this,'format'],$page['items']));
     }
 
     public function show(string $id): void
@@ -36,6 +42,7 @@ final class DishController
         }
 
         $result = $this->format($dish);
+        $result['orders_total'] = $this->orders->countByDish((int)$id);
         $result['orders'] = array_map(
             fn(array $o): array => [
                 'id'         => $o['id'],
@@ -166,7 +173,7 @@ final class DishController
         if ($dish === null) {
             notFound('Блюдо не найдено');
         }
-        if (count($this->orders->byDish((int) $id)) > 0) {
+        if ($this->orders->existsByDish((int) $id)) {
             json(['error' => 'Нельзя удалить блюдо: есть связанные заказы'], 409);
         }
         $this->dishes->delete((int) $id);

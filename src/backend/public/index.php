@@ -7,6 +7,11 @@ define('APP_PATH', BASE_PATH . '/app');
 
 require APP_PATH . '/autoload.php';
 require APP_PATH . '/helpers.php';
+$requestStarted=hrtime(true);
+header_register_callback(static function()use($requestStarted){
+    header('X-Response-Time: '.number_format((hrtime(true)-$requestStarted)/1e6,2,'.','').' ms');
+    header('X-DB-Queries: '.\App\Core\Profiler::$queries);
+});
 $GLOBALS['request_id']=bin2hex(random_bytes(8));
 header('X-Request-Id: '.$GLOBALS['request_id']);
 

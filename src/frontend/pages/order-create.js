@@ -3,10 +3,13 @@ import { api } from '../services/api.js';
 import { auth } from '../services/auth.js';
 
 let cart = [];
+let menuOffset = 0;
+let menuLatest = 0;
 
 export async function renderOrderCreate() {
     const role = auth.getRole();
     cart = [];
+    menuOffset = 0;
 
     window.renderLayout({
         active: 'orders',
@@ -20,7 +23,7 @@ export async function renderOrderCreate() {
                 <div class="panel">
                     <div class="panel-title">Блюда</div>
                     <input class="input input-sm" id="dish-search" placeholder="Поиск блюда...">
-                    <div id="dishes-list"><div class="loading">Загрузка...</div></div>
+                    <div id="dishes-list"><div class="loading">Загрузка...</div></div><p id="menu-count"></p><button class="btn" id="menu-prev">Назад</button> <button class="btn" id="menu-next">Далее</button>
                 </div>
                 <div class="panel">
                     <div class="panel-title">Корзина</div>
@@ -45,12 +48,13 @@ export async function renderOrderCreate() {
     const content = document.querySelector('.content');
     try {
         const [dishes, clients] = await Promise.all([
-            api.getMenu(),
+            api.getMenuPage({ limit: 50, offset: 0 }),
             api.getClients(),
         ]);
 
         if (!content.isConnected) return;
-        renderDishes(dishes);
+        renderDishes(dishes.items);
+        updateMenuPager(dishes.total);
         renderClients(clients);
     } catch (err) {
         if (!content.isConnected) return;
@@ -58,16 +62,30 @@ export async function renderOrderCreate() {
             `<div class="loading">Ошибка: ${escapeHtml(err.message)}</div>`;
     }
 
-    document.getElementById('dish-search').addEventListener('input', (e) => {
-        const q = e.target.value.toLowerCase();
-        document.querySelectorAll('.dish-card').forEach(card => {
-            card.style.display = card.dataset.name.toLowerCase().includes(q) ? '' : 'none';
-        });
+    let timer;
+    const loadMenu = async () => {
+        const seq = ++menuLatest;
+        try {
+            const page = await api.getMenuPage({ limit: 50, offset: menuOffset, q: document.getElementById('dish-search').value });
+            if (!content.isConnected || seq !== menuLatest) return;
+            renderDishes(page.items); updateMenuPager(page.total);
+        } catch (error) { if (content.isConnected) document.getElementById('dishes-list').textContent = error.message; }
+    };
+    document.getElementById('dish-search').addEventListener('input', () => {
+        clearTimeout(timer); menuOffset = 0; timer = setTimeout(loadMenu, 200);
     });
+    document.getElementById('menu-prev').addEventListener('click', () => { menuOffset = Math.max(0, menuOffset - 50); loadMenu(); });
+    document.getElementById('menu-next').addEventListener('click', () => { menuOffset += 50; loadMenu(); });
 
     document.getElementById('create-btn').addEventListener('click', submitOrder);
 
     renderCart();
+}
+
+function updateMenuPager(total) {
+    document.getElementById('menu-count').textContent = `Всего блюд: ${total}. Показано с ${total ? menuOffset + 1 : 0} по ${Math.min(menuOffset + 50, total)}.`;
+    document.getElementById('menu-prev').disabled = menuOffset === 0;
+    document.getElementById('menu-next').disabled = menuOffset + 50 >= total;
 }
 
 function renderDishes(dishes) {

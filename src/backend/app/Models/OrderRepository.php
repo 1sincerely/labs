@@ -53,9 +53,17 @@ class OrderRepository extends PgRepository
         $s=$this->db()->prepare('UPDATE orders SET status=:status,updated_at=GREATEST(CURRENT_TIMESTAMP,created_at) WHERE id=:id');
         $s->execute(['status'=>$status,'id'=>$id]);
     }
-    public function byDish(int $id): array
+    public function existsByDish(int $id): bool
     {
-        $s=$this->db()->prepare($this->selectSql().' JOIN order_items i ON i.order_id=o.id WHERE i.dish_id=:dish_id ORDER BY o.id DESC');
+        $s=$this->db()->prepare('SELECT 1 FROM order_items WHERE dish_id=:id LIMIT 1');$s->execute(['id'=>$id]);return $s->fetchColumn()!==false;
+    }
+    public function countByDish(int $id): int
+    {
+        $s=$this->db()->prepare('SELECT COUNT(*) FROM order_items WHERE dish_id=:id');$s->execute(['id'=>$id]);return (int)$s->fetchColumn();
+    }
+    public function byDish(int $id,int $limit=100,int $offset=0): array
+    {
+        $s=$this->db()->prepare($this->selectSql().' JOIN order_items i ON i.order_id=o.id WHERE i.dish_id=:dish_id ORDER BY o.id DESC LIMIT '.max(1,min(100,$limit)).' OFFSET '.max(0,$offset));
         $s->execute(['dish_id'=>$id]);return $s->fetchAll();
     }
     public function statistics(): array

@@ -1,4 +1,4 @@
-async function request(method, path, body) {
+async function request(method, path, body, meta = false) {
     const headers = { 'Content-Type': 'application/json' };
 
     const token = localStorage.getItem('token');
@@ -33,7 +33,7 @@ async function request(method, path, body) {
 
     if (!result.ok) throw new ApiError(data?.error || 'Ошибка: ' + result.status, result.status, data?.errors);
 
-    return data;
+    return meta ? { items: data, total: Number(result.headers.get('X-Total-Count') || 0) } : data;
 }
 
 export class ApiError extends Error {
@@ -45,6 +45,7 @@ export class ApiError extends Error {
 }
 
 export const api = {
+    getMenuPage(filters) { return request('GET', '/api/dishes?' + new URLSearchParams(filters), null, true); },
     aiSummary(id) { return request('POST', '/api/orders/' + id + '/ai/summary', {}); },
     aiAsk(question) { return request('POST', '/api/ai/ask', { question }); },
     aiStatus() { return request('GET', '/api/ai/status'); },
