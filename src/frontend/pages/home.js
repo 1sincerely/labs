@@ -1,6 +1,7 @@
 import { escapeHtml } from '../services/ui.js';
 import { api } from '../services/api.js';
 import { auth } from '../services/auth.js';
+import { mountAi } from './ai.js';
 import { mountDishSearch } from './dish-search.js';
 
 export async function renderHome() {
@@ -48,7 +49,7 @@ export async function renderHome() {
                 <table>
                     <thead>
                         <tr>
-                            <th>№</th><th>Клиент</th><th>Сумма</th><th>Статус</th>
+                            <th>№</th><th>Клиент</th><th>Сумма</th><th>Статус</th><th>AI</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -57,13 +58,16 @@ export async function renderHome() {
                                 <td>${o.id}</td>
                                 <td>${escapeHtml(o.clientName)}</td>
                                 <td>${o.total} ₽</td>
-                                <td>${statusBadge(o.status)}</td>
+                                <td>${statusBadge(o.status)}</td><td><button class="btn" data-ai-summary="${o.id}">Резюме</button></td>
                             </tr>
                         `).join('')}
                     </tbody>
                 </table>
             </div>
         `;
+        const aiRoot = document.createElement('section');
+        content.append(aiRoot);
+        await mountAi(aiRoot, content);
         const searchRoot = document.createElement('section');
         content.append(searchRoot);
         await mountDishSearch(searchRoot);

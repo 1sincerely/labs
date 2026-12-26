@@ -19,7 +19,7 @@ final class CategoryController
         if(mb_strlen($name)<2||mb_strlen($name)>100)validationError(['name'=>'Название от 2 до 100 символов']);
         if($name!==$before['name']){
             $pdo->prepare('UPDATE categories SET name=:name WHERE id=:id')->execute(['name'=>$name,'id'=>$id]);
-            Jobs::dispatch(Jobs::make('search_index',['category_id'=>$id]));
+            if(config('search')['enabled'])Jobs::dispatch(Jobs::make('search_index',['category_id'=>$id]));
             Events::log('category_updated','Изменена категория №'.$id,['changed'=>['name'],'name'=>[$before['name'],$name]],['entity_type'=>'category','entity_id'=>$id]);
         }
         json(['id'=>$id,'name'=>$name]);

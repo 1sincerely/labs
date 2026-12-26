@@ -28,7 +28,7 @@ final class SearchController
     public function index(): void
     {
         require_auth();$filters=self::filters($_GET);$start=microtime(true);
-        if(config('debug')&&($_SERVER['HTTP_X_SEARCH_MODE']??'')==='postgres'){
+        if(!config('search')['enabled'] || config('debug')&&($_SERVER['HTTP_X_SEARCH_MODE']??'')==='postgres'){
             $data=(new SearchDocumentRepository())->fallback($filters['q'],$filters);
         } else {
             try{$data=Search::search($filters['q'],$filters);}

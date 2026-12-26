@@ -45,6 +45,11 @@ export class ApiError extends Error {
 }
 
 export const api = {
+    aiSummary(id) { return request('POST', '/api/orders/' + id + '/ai/summary', {}); },
+    aiAsk(question) { return request('POST', '/api/ai/ask', { question }); },
+    aiStatus() { return request('GET', '/api/ai/status'); },
+    aiCategory(id) { return request('POST', '/api/categories/' + id + '/ai/summary', {}); },
+    aiJob(id) { return request('GET', '/api/ai/jobs/' + id); },
     getCategories() {
         return request('GET', '/api/categories');
     },
