@@ -119,5 +119,6 @@ final class Cache
         // Меняем пространство ключей, старые записи исчезнут по TTL. Чужой кеш не трогаем.
         self::bump('orders:version');
         self::delete('dishes:all');
+        self::bump('dishes:version');
     }
 }

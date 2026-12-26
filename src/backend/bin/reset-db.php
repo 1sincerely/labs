@@ -12,7 +12,7 @@ try {
     $pdo->exec('DROP TABLE IF EXISTS restaurant_lab8.events_big');
     // auth_tokens зависит от users, поэтому удаляется перед исходной схемой ЛР8.
     $pdo->exec('DROP TABLE IF EXISTS restaurant_lab8.ai_jobs,restaurant_lab8.events,restaurant_lab8.notifications,restaurant_lab8.report_requests,restaurant_lab8.auth_tokens');
-    foreach(['01_schema.sql','02_seed.sql','09_auth.sql','11_async.sql','12_events.sql','13_search.sql','15_ai.sql'] as $file) {
+    foreach(['01_schema.sql','02_seed.sql','09_auth.sql','11_async.sql','12_events.sql','13_search.sql','15_ai.sql','16_indexes.sql'] as $file) {
         $sql=file_get_contents(BASE_PATH.'/../database/sql/'.$file);$pdo->exec($sql);
         echo "Выполнен $file\n";
     }

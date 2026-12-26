@@ -1,0 +1,34 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: restaurant_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: secret
+        ports: [5432:5432]
+        options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=3s --health-retries=20
+      redis:
+        image: redis:7-alpine
+        ports: [6379:6379]
+    env:
+      DB_NAME: restaurant_test
+      DB_USER: postgres
+      DB_PASSWORD: secret
+      SEARCH_ENABLED: "0"
+      CLICKHOUSE_ENABLED: "0"
+      AI_MODE: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, redis, mbstring, curl, pcntl
+      - run: php bin/init-db.php
+        working-directory: src/backend
+      - run: php tests/run-all.php --serve --skip-search --skip-analytics
+        working-directory: src/backend

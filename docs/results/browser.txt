@@ -1,0 +1,6 @@
+Grafana, живые запросы и заполненная панель: PASS
+Предупреждение Grafana: необязательный grafana-lokiexplore-app не загрузил react/jsx-runtime; панели ClickHouse работают
+Клиент, вход и mock-резюме: PASS
+Меню, вторая страница: 17 из 67, X-Total-Count и кнопки: PASS
+Поиск меню, сброс страницы и один результат: PASS
+Ошибки JavaScript приложения: 0

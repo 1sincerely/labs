@@ -1,0 +1,12 @@
+api-tests.php: Итого: 48 PASS, 0 FAIL
+cache-tests.php: Итого: 24 PASS, 0 FAIL
+async-tests.php: Итого: 43 PASS, 0 FAIL
+events-tests.php: Итого: 55 PASS, 0 FAIL
+search-tests.php: Итого: 48 PASS, 0 FAIL
+analytics-tests.php: Итого: 51 PASS, 0 FAIL
+ai-tests.php: Итого: 59 PASS, 0 FAIL
+ai-check.php: Итого: 19 PASS, 0 FAIL
+e2e-tests.php: Итого: 44 PASS, 0 FAIL, 0 SKIP
+docs-check.php: Итого: 22 PASS, 0 FAIL
+Время: 79.34 с
+Итого: 413 PASS, 0 FAIL, 0 SKIP

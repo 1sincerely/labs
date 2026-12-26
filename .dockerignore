@@ -1,0 +1,8 @@
+.git
+images
+docs
+output
+src/backend/storage/reports/*.csv
+src/backend/storage/reports/*.tmp
+.env
+.env.*
